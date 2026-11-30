@@ -54,8 +54,12 @@ resource "aws_instance" "ai-cp2-07-ec2" {
   key_name = var.key_name
   subnet_id = data.aws_subnets.default.ids[0] #a동,b동,c동,d동 중 a동 선택.
   vpc_security_group_ids = [aws_security_group.ai-cp2-07-sg.id]
+  # 동일 스펙의 ec2를 n개 구성하고 싶다면 count=n
+  count = 2
 }
-resource "aws_eip" "ai-cp2-07-eip" {
-  instance = aws_instance.ai-cp2-07-ec2.id
-  domain = "vpc"
-}
+
+
+# resource "aws_eip" "ai-cp2-07-eip" {
+#   instance = aws_instance.ai-cp2-07-ec2.id
+#   domain = "vpc"
+# }
