@@ -31,9 +31,25 @@ variable "stations"{
     default = {
         A = "영등포역", 
         B = 100
-        
+
     }
 }
 ###################################
 # 값 출력
 ###################################
+#output "name" {
+#    
+#    value = var.변수
+#}
+output "age"{
+    value = var.age
+}
+output "is_old"{
+    value = var.is_old
+}
+output "books"{
+    value = var.books
+}
+output "stations"{
+    value = var.stations
+}
