@@ -96,3 +96,12 @@ L readme.md                             : 설명파일
             instance_count = 4 <- 지정한 tfvars의 값이 반영되었음.
         ```
         - tf 파일에서 중복되는 변수가 있따면 tf에서 커스텀.
+    - 적용 시 입력 ( 사용자 인터렉션 )
+        - 변수 선언하되, 기본값 부여 X
+        ```
+        terraform -chdir=./tf-step2/infra apply
+        ---
+        var.my_port
+        입력 테스트용 포트 <- 실행할 때마다 다른 값을 반영할 수 있음
+
+        Enter a value : 8080
