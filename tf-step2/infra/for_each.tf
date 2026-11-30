@@ -1,5 +1,5 @@
 locals {
-    server = {
+    servers = {
         web = "t3.micro"
         was = "t3.small"
         db = "t3.medium"
