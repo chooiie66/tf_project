@@ -338,5 +338,26 @@ terraform -chdir=./tf-step2/count workspace list
 
     # plan을 통해 생성될 리소스 instance_type 확인 => t3.micro
     terraform -chdir=./tf-step2/count plan
+    ---
+    # aws_instance.web will be created
+    + resource "aws_instance" "web"{
+        ...
+        + instance_type     = "t3.micro"    <- dev의 인스턴스 타입
+        ...
+        + tags      = { 
+            + "Name" = "web-dev"
+        }
+        ...
+    }
+    # 워크스페이스 변경 후 진행
+    terraform -chdir=./tf-step2/count workspace select test
+    terraform -chdir=./tf-step2/count plan
+    ---
+    + instance_type = "t3.small"        <- 스펙 변경
+    ...
+    + tags          = {
+        + "Name" = "web-test"           <- test로 변경
+    }
+    
     ```
 # state ( 리소스 상태 조회 )
