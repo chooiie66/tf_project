@@ -159,7 +159,35 @@ L ...
 - for 문처럼 반복 형태로 리소스 생성 시 유용
     - 전체 구성 유사, 특정 부분만 상이할 때 유용
         - ec2를 3개 생성하는데, 인스턴스 유형/ 서브넷 유형만 상이함.
+- 적용 예시 로그
+```
+  # terraform_data.server["db"] will be created
+  + resource "terraform_data" "server" {
+      + id     = (known after apply)
+      + input  = {
+          + name = "db"
+        }
+      + output = (known after apply)
+    }
 
+  # terraform_data.server["was"] will be created
+  + resource "terraform_data" "server" {
+      + id     = (known after apply)
+      + input  = {
+          + name = "was"
+        }
+      + output = (known after apply)
+    }
+
+  # terraform_data.server["web"] will be created
+  + resource "terraform_data" "server" {
+      + id     = (known after apply)
+      + input  = {
+          + name = "web"
+        }
+      + output = (known after apply)
+    }
+```
         
 # 구조5
 /tf-step2
