@@ -132,17 +132,23 @@ L ...
 # function == 함수
 - 내장 함수
     ```
-        https;//developer.hashicorp.com/terraform/language/functions
+        https://developer.hashicorp.com/terraform/language/functions
     ```
             - 특별한 기능 지원을 위해 내장하여 제공함.
 - 테스트
 ```
-terraform -chdir=./tf-step2/infra plan
+terraform -chdir=./tf-step2/infra plan    
 ---
+Changes to Outputs:
+  + upper          = "인프라 자동화-DEV-DEV"      <- 대문자 처리됨
+```
+```
+terraform -chdir=./tf-step2/infra plan
 changes to outputs:
     upper, = "인프라 자동화 dev-dev", "대문자 처리됌
-# 구4
 ```
+
+# 구조4
 /tf-step2
 L infra
     L ...
@@ -150,7 +156,18 @@ L infra
     L 예시
 L ...
 # for_each ( 반복)
+- for 문처럼 반복 형태로 리소스 생성 시 유용
+    - 전체 구성 유사, 특정 부분만 상이할 때 유용
+        - ec2를 3개 생성하는데, 인스턴스 유형/ 서브넷 유형만 상이함.
 
+        
+# 구조5
+/tf-step2
+L infra
+    L ...
+    L for_each.tf : 내장 함수 사용 예시
+    L 예시
+L ...
 # count ( 반복의 수 )
 
 # dynamic ( 반복 )
