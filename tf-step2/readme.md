@@ -109,3 +109,22 @@ L readme.md                             : 설명파일
         ```
 
 # locals
+- 특정 tf 내부에서만 사용하는 `상수`, 계산값 등 정의, 외부에서 수정 X
+- 태그 명, 이름 조합, 계산 결과 등 유용하게 활용
+- 작성 및 실행
+```
+# -auto-approve: yes 생략 ( 무조건 동의 ) -> 위험함
+terraform -chdir=./tf-step2/infra/ apply -auto-approve
+...
+local_value = "인프라자동화-dev-dev"        <- 동적 구성
+...
+```
+
+# 구조3
+```
+/tf-step2
+L infra
+    L ...
+    L locals.tf : 단독 관리 혹은, 필요한 tf 내부에서 정의 가능함.
+L ...
+```

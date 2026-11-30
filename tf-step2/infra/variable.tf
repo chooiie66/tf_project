@@ -75,7 +75,7 @@ output "instance_count"{
 ############################
 # 사용자 인터렉션
 ###########################
-variable "my_port" {
-    description = "입력 테스트용 포트"
-    type = number
-}
+#variable "my_port" {
+#    description = "입력 테스트용 포트"
+#    type = number
+#}
