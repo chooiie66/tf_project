@@ -2,6 +2,7 @@ data "aws_vpc" "default" {
   default = true
 }
 data "aws_subnets" "default" {
+  # 암묵적으로 vpc 먼저 구성되어야 참조 가능.
   filter {
     name   = "vpc-id"
     values = [data.aws_vpc.default.id]
@@ -80,12 +81,16 @@ data "aws_ami" "amazon_linux" {
   }
 }
 resource "aws_instance" "ai-cp2-07-ec2" {
+  # 명시적으로 선언 => ec2 만들기 전에 보안 그룹이 먼저 생성된다! 라는 의미.
+  depends_on = [ aws_security_group.ai-cp2-07-sg ]
   tags = {
     Name = "ai-cp2-07-ec2-${count.index+1}"
   }
   ami                    = data.aws_ami.amazon_linux.id
   instance_type          = var.instance_type
   key_name               = var.key_name
+  # 암묵적 선언, 서브넷이 먼저 생성되어있어야 함 -> 그래야 ID를 쓸 수 있음
+
   subnet_id              = data.aws_subnets.default.ids[0] #a동,b동,c동,d동 중 a동 선택.
   vpc_security_group_ids = [aws_security_group.ai-cp2-07-sg.id]
   # 동일 스펙의 ec2를 n개 구성하고 싶다면 count=n
