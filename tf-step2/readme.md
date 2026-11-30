@@ -130,7 +130,25 @@ L ...
 ```
 
 # function == 함수
-
+- 내장 함수
+    ```
+        https;//developer.hashicorp.com/terraform/language/functions
+    ```
+            - 특별한 기능 지원을 위해 내장하여 제공함.
+- 테스트
+```
+terraform -chdir=./tf-step2/infra plan
+---
+changes to outputs:
+    upper, = "인프라 자동화 dev-dev", "대문자 처리됌
+# 구4
+```
+/tf-step2
+L infra
+    L ...
+    L function.tf : 내장 함수 사용 예시
+    L 예시
+L ...
 # for_each ( 반복)
 
 # count ( 반복의 수 )
