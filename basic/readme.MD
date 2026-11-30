@@ -28,17 +28,17 @@ cd basic
 - step1 : 테라폼 초기화
 ```
 terraform init
-```
+
 결과물 체크
 - .terraform/~ : 공급자 플러그인, 바이너리, 모듈, 정보 등 생성.
 - .terraform.lock.hcl : 프로바이더 모듈의 지정한 버전, 해시값 잠금 관리 -> 안정적 관리, 자동생성 시 체킹 용도 활용.
-
+```
 - step2 : 문법 검사(체킹)
 ```
 terraform validate          # 문법에 대한 유효성 검사를 하기위해 종종 쓸 수 있다.
 ```
 - 옵션 : 형식 맞추기
-``
+```
 terraform fmt
 ```
 
@@ -46,7 +46,7 @@ terraform fmt
 ```
 terraform plan
 ---
-# 실제 구성할 인프라에 대한 시뮬레이션 => +,-,+/- 기호주목
+## 실제 구성할 인프라에 대한 시뮬레이션 => +,-,+/- 기호주목
 data.aws_vpc.default: Reading...
 data.aws_vpc.default: Read complete after 1s [id=vpc-0eebee125226fd6c5]
 data.aws_subnets.default: Reading...
@@ -233,6 +233,8 @@ Changes to Outputs:
 
 Note: You didn't use the -out option to save this plan, so Terraform can't guarantee to take exactly these
 actions if you run "terraform apply" now.
+
+
 ```
 - step4 : 테라폼 적용 (실제 생성)
 ```
