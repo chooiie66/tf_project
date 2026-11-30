@@ -204,8 +204,12 @@ L ...
 - 같은 내용으로 n개 생성 > 기존 tf 활용
 - main.tf
     - ^\s*#.*\r?\n? : 주석 제거 정규식
-```
-```
+    - fmt 처리
+    ```
+        terraform -chdir=./tf-step2/count fmt
+        terraform -chdir=./tf-step2/count init
+        terraform -chdir=./tf-step2/count validate
+    ```
 # 구조6
 ```
 /tf-step2
