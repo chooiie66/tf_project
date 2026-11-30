@@ -14,7 +14,7 @@ L readme.md                             : 설명파일
 - 현재 위치 + 인프라 구성 파일의 경로에 따라 (-chdir) 옵션을 사용할 수 있음.
 - 초기화
 ```
-#ps 방식
+#powershell 방식
 terraform "-chdir=./tf-step2/infra" init
 #terraform -chdir=./tf-step2/infra init 
 terraform -chdir="C:\Users\김석진\Desktop\AI_data_engineer_workspace\tf_project\tf-step2\infra" init
@@ -55,6 +55,18 @@ L readme.md                             : 설명파일
         terraform -chdir=./tf-step2/infra plan
         # 적용
         terraform -chdir=./tf-step2/infra apply
+        Outputs:
+        age = 100
+        books = [
+            "1",
+           "2",
+        ]
+        is_old = false
+        name = "테라폼" 
+            stations = {
+            "A" = "영등포역"
+            "B" = 100
+        }    
         ```
     - 외부에서 받아오는 값(*.tfvars), 입력값 대응(-var 옵션)
         - CLI 적용 시 변수값 전달 가능 : "-var" 적용
@@ -74,7 +86,7 @@ L readme.md                             : 설명파일
             instance_count=1
             age = 50
             ```
-            - 실행
+        - 실행
             ```
             terraform -chdir=./tf-step2/infra apply
             ```
@@ -82,19 +94,20 @@ L readme.md                             : 설명파일
         - dev.tfvars 내용 기술  
             - variable.tf에 environment, instance_count 변수 선언
             - dev.tfvars 내용 기술.
-        ```
-        environment = "prod"
-        instance_count = 4
-        ```
+            ```
+            environment = "prod"
+            instance_count = 4
+            ```
         - 적용
-        ```
+            ```
             # dev.tfvars : 특정 환경(개발, 배포, ...)의 변수값으로 인프라를 구성하시오 라는 의미.
             terraform -chdir=./tf-step2/infra apply -var-file="dev.tfvars"
             ---
             ...
             environment = "prod" <- 지정한 tfvars의 값이 반영되었음.
             instance_count = 4 <- 지정한 tfvars의 값이 반영되었음.
-        ```
+            ...
+            ```
         - tf 파일에서 중복되는 변수가 있따면 tf에서 커스텀.
     - 적용 시 입력 ( 사용자 인터렉션 )
         - 변수 선언하되, 기본값 부여 X
