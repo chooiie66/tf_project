@@ -210,12 +210,26 @@ L ...
         - '#' : 타겟
         - . : 모든 문자
         - \r?\n? : 줄바꿈 기호가 0번 혹은 1번 등장
-        
+
     - fmt 처리
     ```
         terraform -chdir=./tf-step2/count fmt
         terraform -chdir=./tf-step2/count init
         terraform -chdir=./tf-step2/count validate
+        ----
+        main.tf 에 count 반영
+        ----
+        terraform -chdir=./tf-step2/count plan
+        terraform -chdir=./tf-step2/count apply
+        ---
+        aws ec2 대시보드 확인 -> 동일한 이름으로 인스턴스 생성되었음
+            => 인스턴스간 구분 X => ㅎ결 :
+                tags = {
+                    Name = "ai-cp2-07-ec2-${count}"
+                }
+         => 인스턴스간 구분 x => 해결 : 공용 접두사 + 해시값
+        ---
+        terraform -chdir=./tf-step2/count destroy
     ```
 # 구조6
 ```
