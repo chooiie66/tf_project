@@ -252,14 +252,32 @@ terraform -chdir=./tf-step2/count plan
 
 # depends_on 
 - 현재 리소스 생선 전에 지정한 리소스가 먼저 생성되어야 한다. 명시적으로 알려주는 속성
-    <-> 암묵적 선언 ( 테라폼 자체 검토) -> 자연스럽게 구성
+        <-> 암묵적 선언 ( 테라폼 자체 검토) -> 자연스럽게 구성
 - 예시
-```
-
-```
+    - main.tf 확인
 
 # lifecycle
-
+- 리소스의 생명 주기를 어떻게 관리할 것인가, 인자
+- 주요 유형
+    - prevent_destroy : 삭제하지 않겠다.
+        - 삭제하지 않을 것들
+        - eip : 고정 IP
+        - rds : DB, 생성/삭제 오래 걸림, 데이터를 보관하고있음. 
+        - S3 bucket : 객체 저장소, 데이터를 보관. 
+        - Route53 : 도메인
+        - 기타, 프로젝트 상 영속 저장 처리 필요한 것들.
+        - 예시
+        ```
+        resource "aws_eip" "ai-cp2-07-eip" {
+            instance = aws_instance.ai-cp2-07-ec2.id
+            domain = "vpc"
+            # EIP 삭제하지 않는다.--------
+            lifecycle {
+            prevent_destroy = true
+            }
+            #-----------------------------
+        }
+        ```
 # workspace (작업 공간)
 
 # state ( 리소스 상태 조회 )
