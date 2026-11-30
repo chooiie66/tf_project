@@ -378,7 +378,7 @@ L terraform.tfstate.d
 # state ( 리소스 상태 조회 )
 - apply 이후 생성된 인프라 정보에 대한 조회
 ```
-terraform -chdir=./tf-step2/infra state list
+terraform -chdir=./basic state list
 ---
 No state file was found!
 
