@@ -149,12 +149,14 @@ changes to outputs:
 ```
 
 # 구조4
+```
 /tf-step2
 L infra
     L ...
     L function.tf : 내장 함수 사용 예시
     L 예시
 L ...
+```
 # for_each ( 반복)
 - for 문처럼 반복 형태로 리소스 생성 시 유용
     - 전체 구성 유사, 특정 부분만 상이할 때 유용
@@ -190,14 +192,24 @@ L ...
 ```
         
 # 구조5
+```
 /tf-step2
 L infra
     L ...
     L for_each.tf : 내장 함수 사용 예시
     L 예시
 L ...
+```
 # count ( 반복의 수 )
+- 같은 내용으로 n개 생성 > 기존 tf 활용
 
+# 구조6
+```
+/tf-step2
+    L count
+        L basic/*.tf 모두 카피 배치
+L ...
+```
 # dynamic ( 반복 )
 
 # depends_on 
