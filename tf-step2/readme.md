@@ -225,9 +225,9 @@ L ...
         aws ec2 대시보드 확인 -> 동일한 이름으로 인스턴스 생성되었음
             => 인스턴스간 구분 X => ㅎ결 :
                 tags = {
-                    Name = "ai-cp2-07-ec2-${count}"
+                    Name = "ai-cp2-07-ec2-${count.index+1}"
                 }
-         => 인스턴스간 구분 x => 해결 : 공용 접두사 + 해시값
+         => 해결(x) : 인스턴스간 구분 x => 해결 : 공용 접두사 + 해시값
         ---
         terraform -chdir=./tf-step2/count destroy
     ```
@@ -239,6 +239,12 @@ L ...
 L ...
 ```
 # dynamic ( 반복 )
+- 중첩 블럭({}) 을 반복해 생성
+    - 블럭이 n개 발생
+- resource 내부에서 사용
+    - 보안 그룹 생성 시 ingress는 반복적으로 발생
+    - 구조 동일, 값만 상이한 형태 시에 유용
+    - ~/count/main.tf 에서 보안그룹에 적용함.
 
 # depends_on 
 
