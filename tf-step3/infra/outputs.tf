@@ -9,7 +9,7 @@ output "default_vpc_id" {
 # 2. 서브넷 출력
 output "default_susbnets_ids" {
   description = "서울 리전의 기본 vpc에 속한 서브넷들의 id 리스트"
-  value       = data.aws_subnets.default.ids
+  value       = aws_subnet.public.id
 }
 
 # 3. AMI 아이디 출력
