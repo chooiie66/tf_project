@@ -14,7 +14,7 @@
                  │          │
         ┌────────┘          └────────┐
         │                            │
- Public Subnet                 Private Subnet
+ [v]Public Subnet                 Private Subnet
 10.0.1.0/24                   10.0.2.0/24
         │                            │
       EC2(Web)                   EC2(DB, WAS)
@@ -52,7 +52,7 @@
         ┌──────────────────────────────┐
         │        Subnet Boundary       │
         │   ┌──────────────────────┐   │
-        │   │ Network ACL (NACL)   │ ⬅️ 1차 검문 (Stateless, 서브넷 단위)
+        │   │ Network ACL (NACL)   │ ⬅️ 1차 검문 (Stateless, 서브넷 단위) [x]
         │   └──────────┬───────────┘   │
         │              │               │
         │              ▼               │
