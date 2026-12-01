@@ -61,11 +61,42 @@
 # 구조
 ```
 /infra
-L version.tf
-L provider.tf
-L variable.tf
-L vpc.tf
-
-
+L version.tf : 공급자에 대한 버전 정의
+L provider.tf : 공급자에 대한 정의
+L variable.tf : tf 구성 시 사용할 변수 정의
+L vpc.tf : vpc 생성 terraform
+...
 L output.tf
 ```
+
+# vpc.tf
+- 조회
+    ```
+    data "aws_vpc" "default" {
+         # 현재 존재하는 VPC 목록 중에 default vpc 정보를  조회하라.
+         default = true
+    }
+    ```
+- 생성
+    - 생성이므로 resource를 사용.
+    - VPC instance 생성 순서
+        - VPC 설정
+            - 생성할 resource : vpc only / vpc + else
+            - 이름/태그
+                - tags = { Name = "..." }
+            - IPv4 CIDR 블록
+                - cidr_block = "0.0.0.0/0"
+            - 가용 영역 수 설정 ( 생략 가능 )
+            - public subnet 수 설정 ( 생략 가능 )
+            - private subnet 수 설정 ( 생략 가능 )
+            - 구성 상 설정 **필수**
+                - enable_dns_hostnames = true
+                - enable_dns_support = true
+        - subnet 설정
+            - 이름/태그 설정
+            - 의존성 설정 **필수**
+            - CIDR 가용영역 설정
+            - 가용영역 AZ 지정
+        - Gateway 설정
+        - routing table 설정
+        - public subnet 과 routing table 연결
