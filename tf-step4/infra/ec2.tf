@@ -33,7 +33,9 @@ data "aws_ami" "amazon_linux" {
 # 3. EC2 instance 생성 -> 반복
 resource "aws_instance" "server"{
     for_each = local.servers # 3개 반복
-    ami = aws_ami.amazon_linux.id
+    ami = data.aws_ami.amazon_linux.id
+
+    
     instance_type = var.instance_type
     subnet_id = each.value.subnet # 각각 서브넷
     key_name = var.key_name
