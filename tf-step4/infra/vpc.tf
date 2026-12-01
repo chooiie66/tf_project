@@ -52,14 +52,17 @@ resource "aws_eip" "private" {
 }
 # 8. Nat gateway 생성 (1회성으로만 실습)
 resource "aws_nat_gateway" "private" {
-  tags ={
+  tags = {
     Name = "ai-cp2-07-nat-gw"
   }
+  # was/db => EIP => nat => igw => 인터넷
   # EIP 할당 (nat 에서 직접 연결함)
   allocation_id = aws_eip.private.id
   # 서브넷 연결
-  subnet_id = aws_subnet.private.id
+  subnet_id = aws_subnet.public.id
   # 명시적 의존성 표기 -> IGW 가 선행적으로 생성 된 후 진행. 시스템적으로 먼저 생성되어야 함
+  # NAT의 pull 행위는 IGW를 통해서 외부 인터넷으로 전달됨
+  # IGW가 그래서 먼저 구성되어야 함
   depends_on = [
     aws_internet_gateway.public
   ]
