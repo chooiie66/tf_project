@@ -98,7 +98,9 @@
         - default VPC
         - 커스텀 VPC
                 - 직접 구성 ( 스펙에 맞춰 )
-
+## CIDR
+- VPC 구성 시 IP 주소 범위 지정
+- CIDR(classless inter-domain routing) 규칙 지정 65536개 IP를 지정할 수 있다.
 # 구조
 ```
 /infra
