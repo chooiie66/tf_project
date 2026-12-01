@@ -36,7 +36,6 @@ resource aws_internet_gateway" "public"{
     vpc_id = aws_vpc.ai-cp2-07-vpc.id
 }
 # #  routing table은 igw & subnet을 연결하므로 마지막
-
 # 4. routing table 생성
 reousrce "aws_route_table" "public"{
     tags = {
@@ -50,9 +49,9 @@ reousrce "aws_route_table" "public"{
         gateway_id = aws_internet_gateway.public.id # IGW
     }
 }
-# # 5. 연결
-# resource "aws_route_table_association" "public"{
-
-# }
+# # 5. 연결 생성 ( 퍼블릭 서브넷 <-> 라우팅 테이블 연결)
+resource "aws_route_table_association" "public"{
+    subnet_id = aws_subnet.public.id
+    route_table_id = aws_route_table.public.id
+}   
 # # 생성은 resource 예약어를 사용.
-
