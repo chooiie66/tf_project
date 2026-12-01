@@ -29,17 +29,30 @@ resource "aws_subnet" "public"{
 }
 # 3. IGW(게이트웨이) 생성
 resource aws_internet_gateway" "public"{
-
+    tags = {
+        Name = "ai-cp2-07-igw"
+    }
+    # vpc 설정
+    vpc_id = aws_vpc.ai-cp2-07-vpc.id
 }
-#  routing table은 igw & subnet을 연결하므로 마지막
+# #  routing table은 igw & subnet을 연결하므로 마지막
 
 # 4. routing table 생성
 reousrce "aws_route_table" "public"{
-
+    tags = {
+        Name = "ai-cp2-07-public-rt"
+    }
+    # vpc 설정
+    vpc_id = aws_vpc.ai-cp2-07-vpc.id
+    # 라우트 정보
+    route = {
+        cidr_book = "0.0.0.0/0"
+        gateway_id = aws_internet_gateway.public.id # IGW
+    }
 }
-# 5. 연결
-resource "aws_route_table_association" "public"{
+# # 5. 연결
+# resource "aws_route_table_association" "public"{
 
-}
-# 생성은 resource 예약어를 사용.
+# }
+# # 생성은 resource 예약어를 사용.
 
