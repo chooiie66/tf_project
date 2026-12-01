@@ -12,23 +12,34 @@ resource "aws_vpc" "ai-cp2-07-vpc" {
   enable_dns_support   = true
 }
 
-# # 2. subnet 생성
-# resource "aws_subnet" "public"{
+# 2. subnet 생성
+resource "aws_subnet" "public"{
+    # Name 태그 지정
+    tags= {
+        Name= "ai-cp2-07-subnet-public-subnet"
+    }
+    # 암묵적 의존성 -> 서브넷은 반드시 VPC 소속 -> VPC 먼저 생성되어야 함.
+    vpc_id = aws_vpc.ai-cp2-07-vpc
+    # CIDR 가용영역 설정, VPC 보다 작게 구성해야 함. 10.0.1 고정하겠다 하면? : /24 -> IP는 총 256개 가능
+    cidr_block = "10.0.1.0/24"
+    # 가용영역(AZ) 지정 (리전+ a|b|c|d)  a동으로 지정 (설정) -> 서브넷 1세트만 만들겠다 의도.
+    availability_zone = "ap-northeast-2a"
+    # public IP  할당될 수 있음 -> map 형태로 관리 
+    map_public_ip_on_launch = true
+}
+# 3. IGW(게이트웨이) 생성
+resource aws_internet_gateway" "public"{
 
-# }
-# # 3. IGW(게이트웨이) 생성
-# resource aws_internet_gateway" "public"{
+}
+#  routing table은 igw & subnet을 연결하므로 마지막
 
-# }
-# #  routing table은 igw & subnet을 연결하므로 마지막
+# 4. routing table 생성
+reousrce "aws_route_table" "public"{
 
-# # 4. routing table 생성
-# reousrce "aws_route_table" "public"{
+}
+# 5. 연결
+resource "aws_route_table_association" "public"{
 
-# }
-# # 5. 연결
-# resource "aws_route_table_association" "public"{
-
-# }
-# # 생성은 resource 예약어를 사용.
+}
+# 생성은 resource 예약어를 사용.
 
