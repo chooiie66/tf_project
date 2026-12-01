@@ -28,7 +28,7 @@ resource "aws_subnet" "public"{
     map_public_ip_on_launch = true
 }
 # 3. IGW(게이트웨이) 생성
-resource aws_internet_gateway" "public"{
+resource "aws_internet_gateway" "public"{
     tags = {
         Name = "ai-cp2-07-igw"
     }
@@ -37,7 +37,7 @@ resource aws_internet_gateway" "public"{
 }
 # #  routing table은 igw & subnet을 연결하므로 마지막
 # 4. routing table 생성
-reousrce "aws_route_table" "public"{
+resource "aws_route_table" "public"{
     tags = {
         Name = "ai-cp2-07-public-rt"
     }
