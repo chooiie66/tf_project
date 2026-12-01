@@ -30,8 +30,22 @@ resource "aws_internet_gateway" "public" {
   vpc_id = aws_vpc.ai-cp2-07-vpc.id
 }
 # 4. route table 생성 (igw와 route table 연결)
-
+resource "aws_route_table" "public" {
+    tags = {
+    Name = "ai-cp2-07-public-rt"
+  }
+  vpc_id = aws_vpc.ai-cp2-07-vpc.id
+  route {
+    cidr_block = "0.0.0.0/0"                    
+    gateway_id = aws_internet_gateway.public.id 
+  }
+}
 # 5. route table 과 public subnet 연결
+resource "aws_route_table_association" "public" {
+  subnet_id      = aws_subnet.public.id
+  route_table_id = aws_route_table.public.id
+}
+
 #------------------------------------------------------------------
 # 6. private subnet 생성 : public 에서 private로 이름만 변경
 resource "aws_subnet" "private" {
@@ -68,6 +82,19 @@ resource "aws_nat_gateway" "private" {
   ]
 }
 # 9. route table (nat와 route table 연결)
-
+resource "aws_route_table" "private" {      # 이름 변경 public -> private
+    tags = {
+    Name = "ai-cp2-07-private-rt"           # 이름변경 public -> private
+  }
+  vpc_id = aws_vpc.ai-cp2-07-vpc.id
+  route {
+    cidr_block = "0.0.0.0/0"                    
+    gateway_id = aws_nat_gateway.private.id  # nat로 교체 
+  }
+}
 # 10. route table과 private subnet 연결
+resource "aws_route_table_association" "private" { # public -> private 이름 변경
+  subnet_id      = aws_subnet.private.id
+  route_table_id = aws_route_table.private.id
+}
 #--------------------------------------------------------------
