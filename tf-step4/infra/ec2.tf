@@ -1,7 +1,52 @@
-# 1. locals 반복 내용 구성 (subnet, sg)
+# 1. locals 반복 내용 구성 (subnet, sg) 인스턴스 유형은 고정(반복x)
+# 반복인데 데이터가 다름 => locals 그럴 때 유용함
+locals {
+    servers = {
+        web = {
+            subnet = aws_subnet.public.id
+            sg = aws_security_group.sg["web"].id
+        }
+        was = {
+            subnet = aws_subnet.private.id
+            sg = aws_security_group.sg["was"].id
+        }
+        db = {
+            subnet = aws_subnet.private.id
+            sg = aws_security_group.sg["db"].id
+        }
+    }
+}
+# 2. ami (amazon machine image) : 조회 tf-step3 main.tf에서 가져옴.
+data "aws_ami" "amazon_linux" {
+  most_recent = true
+  owners      = ["amazon"]
+  filter {
+    name   = "name"
+    values = ["al2023-ami-*"]
 
-# 2. ami (amazon machine image) 조회
-
+  }
+  filter {
+    name   = "architecture"
+    values = ["x86_64"]
+  }
+}
 # 3. EC2 instance 생성 -> 반복
-
+resource "aws_instance" "server"{
+    for_each = local.servers # 3개 반복
+    ami = aws_ami.amazon_linux.id
+    instance_type = var.instance_type
+    subnet_id = each.value.subnet # 각각 서브넷
+    key_name = var.key_name
+    vpc_security_group_ids = [ # 각각 보안그룹
+        each.value.sg
+    ]
+    tags = {
+        Name = "${var.my_id}-ec2"
+    }
+    # ami 별로 이미 세팅된 것들도 존재함. (ubuntu 등, ...)
+    user_data = <<-EOF
+    #!/bin/bash
+    dnf install -y ec2-instance-connect
+  EOF
+}
 # 4. EIP (생략 가능, 쿼터(quota)고려 )
