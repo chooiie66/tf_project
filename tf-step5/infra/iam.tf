@@ -29,6 +29,15 @@ resource "aws_iam_role" "ec2_role"{
 # 3. role(역할) 에 정책을 연결 -> ssm 기능 추가 
 resource "aws_iam_role_policy_attachment" "ssm"{
     role        = aws_iam_role.ec2_role.name # 이름도 고유함
+    # SSM(system Manager)을 사용하기 위해 aws 가 사전에 미리 준비한 관리형 IAM 정책의 arn 표현
+    # arn:aws:서비스명:리전(공백):aws가 직접관리함:iam권한정책/정책명
     policy_arn  = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
 }
 # 4. 프로필 요구 시 프로필 구성
+resource "aws_iam_instance_profile" "ec2_ssm" {
+    # 역할
+    role = aws_iam_role.ec2_role.name
+    # 프로필명
+    name = "${local.project}-ec2-ssm-profile"
+    
+}

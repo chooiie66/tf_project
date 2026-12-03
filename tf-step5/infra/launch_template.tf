@@ -9,7 +9,8 @@ resource "aws_launch_template" "web"{
 
     # ec2 인스턴스에 접속하는 방식 SSM 접속 지정(pem x) -> iam.tf
     iam_instance_profile {
-      name = 
+        # 커스텀 구성한 role 부여 -> ec2 권한, ssm 권한을 가진 role.
+        name = aws_iam_instance_profile.ec2_ssm
     }
     # 서버 구성 후 초기 작업 -> 쉘 스크립트를 구성 배치 (임의편성, CI/CD 없어서 배치)
     user_data = base64encode( 내용 )
