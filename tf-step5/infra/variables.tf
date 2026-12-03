@@ -21,12 +21,21 @@ variable "instance_type" {
   type = string
 }
 
-# 3.pem 파일 등 키 이름 설정
-variable "key_name" {
-  default = "ai-cp2-07-key"
+variable "web_desired_capacity"{
+  default = 2
+  description = "WEB 서비스의 EC2 인스턴스 개수"
+  type = number
 }
 
-# 4. 관리자 표식
-variable "my_id" {
-  default = "ai-cp2-07"
+variable "was_desired_capacity"{
+  default = 2
+  description = "was 서비스의 EC2 인스턴스 개수"
+  type = number
 }
+
+variable "my_id"{
+  default = "ai-cp2-07"
+  description = "인프라 관리자/프로젝트 관리 구분값"
+  type = string
+}
+# DB: rds-mysql 섹션
