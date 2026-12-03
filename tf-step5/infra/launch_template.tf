@@ -13,7 +13,11 @@ resource "aws_launch_template" "web"{
         name = aws_iam_instance_profile.ec2_ssm
     }
     # 서버 구성 후 초기 작업 -> 쉘 스크립트를 구성 배치 (임의편성, CI/CD 없어서 배치)
-    user_data = base64encode( 내용 )
+    # shell script를 읽어서 -> baset64encode 처리 -> user_data 세팅 -> ec2 구성되면 자동 실행 처리
+    user_data = base64encode( templatefile("${path.module}/userdata-web.sh.tftpl", 
+    # 테라폼에 의해 인프라가 구성될 때 internal_alb의 dns 값을 알게 됨. -> 동적 배치 하여서 전달해야함.
+    {internal_alb_dns= aws_lb.internal.dns_name})
+    )
     # 태그 
     tag_specifications {
       resource_type = "instance"
@@ -25,7 +29,7 @@ resource "aws_launch_template" "web"{
     }
     # lifecycle -> 삭제 전 생성 -> ec2 숫자 유지시 유용하게 활용 
     lifecycle {
-      create_before_destory = true
+        create_before_destroy = true
     }
 }
 
