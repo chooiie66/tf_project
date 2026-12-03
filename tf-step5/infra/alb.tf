@@ -3,6 +3,57 @@
 ###########################################################
 
 
+# 1. LB 생성
+resource "aws_lb" "public" {
+    load_balancer_type = "application"
+    name = "${local.project}-public-alb"
+    # 체계 규정 : internal
+    internal = false # 인터넷 경계, 인터넷과 직접 연계
+    # internal = true : internal alb
+    # 보안그룹
+    security_groups = [aws_security_group.public_lab.id] 
+    # 관련 서브넷 -> 서브넷의 id는 resource가 생성된 후 확인 가능, 하드코딩 불가
+    # 반복문을 이용해 표기 -> 전체는 []로 감싸서 자료구조를 맞춤.
+    subnets = [ for subnet in aws_subnet.public:
+        subnet.id]
+    tags = {
+        Name = "${local.project}-public-ALB"
+    }
+}
+# 2. LB가 주기적으로 대상 EC2의 상태를 체크 ( == AUTO)
+resource "aws_lb_target_group" "web"{
+
+}
+# 3. 80 요청 -> 전달, 리스너 구성
+resource "aws_lb_listener" "public_http" {
+
+}
 ###########################################################
 # internal ALB : WEB ASG <-> internal ALB <-> WAS ASG
 ###########################################################
+
+# 4. LB 생성
+resource "aws_lb" "internal"{
+    load_balancer_type = "application"
+    name = "${local.project}-internal-alb"
+    # 체계 규정 : internal
+    internal = true # 내부용
+    # internal = true : internal alb
+    # 보안그룹
+    security_groups = [aws_security_group.internal_ALB.id] 
+    # 관련 서브넷 -> 서브넷의 id는 resource가 생성된 후 확인 가능, 하드코딩 불가
+    # 반복문을 이용해 표기 -> 전체는 []로 감싸서 자료구조를 맞춤.
+    subnets = [ for subnet in aws_subnet.app :
+        subnet.id]
+    tags = {
+        Name = "${local.project}-internal-ALB"
+    }
+}
+# 5. LB가 주기적으로 대상 EC2의 상태를 체크 ( == AUTO)
+resource "aws_lb_target_group" "was"{
+    
+}
+# 6. 8000 요청 -> 전달, 리스너 구성
+resource "aws_lb_listener" "internal_http" {
+    
+}
