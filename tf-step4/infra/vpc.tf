@@ -97,4 +97,5 @@ resource "aws_route_table_association" "private" { # public -> private 이름 �
   subnet_id      = aws_subnet.private.id
   route_table_id = aws_route_table.private.id
 }
+
 #--------------------------------------------------------------

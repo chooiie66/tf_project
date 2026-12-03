@@ -53,7 +53,7 @@ resource "aws_internet_gateway" "public" {
     Name = "${local.project}-igw"
   }
   # vpc 설정
-  vpc_id = aws_vpc.ai-cp2-07-vpc.id
+  vpc_id = aws_vpc.main.id
 }
 # 4. public route table
 resource "aws_route_table" "public" {
@@ -73,14 +73,56 @@ resource "aws_route_table_association" "public" {
   subnet_id      = each.value.id        # 서브넷은 각각 (a,c)
   route_table_id = aws_route_table.public.id
 }
-# 6. (X) eip
 
-# 7. (X) nat gateway
-
-# 8. private route table - nat (X), was(O)
-
-# 9. private route table association 
+# # 6. (X) eip
+# resource "aws_eip" "private"{
+#     for_each = local.azs
+#     domain = "vpc"
+#     tags={
+#         Name = "${local.project}-nat-gw-${upper(each.key)}"
+#     }
+# }
+# # 7. (X) nat gateway
+# resource "aws_nat_gateway" "nat" {
+#   for_each = local.azs # a존, c존 각각 nat할당
+#   allocation_id = aws_eip.nat[each.key].id
+#   subnet_id     = aws_subnet.public[each.key].id
+#   tags = {
+#     Name = "${local.project}-nat-gw-${upper(each.key)}"
+#   }                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          `q kiiiiiiiiiiiiiqqq   MMMMMMMMMMMMMMMMMMMM  
+#   depends_on = [ aws_internet_gateway.public ]
+# # }
+# # 8. private route table - nat (X), was(O)
+# resource "aws_route_table" "app" { 
+#     for_each = local.azs
+#     tags= {
+#     Name = "${local.project}-private-rt-${upper(each.key)}"
+#   }
+#   vpc_id = aws_vpc.main.id
+#     #az 별로 라우트 테이블 nat 연결
+#   route {
+#     cidr_block = "0.0.0.0/0"
+#     gateway_id = aws_nat_gateway.nat[each.key].id # nat로 교체 
+#   }
+# }
+# # 9. private route table association 
+# resource "aws_route_table_association" "app" { # public -> private 이름 
+#     for_each = aws_subnet.app
+#   subnet_id      = each.value.id
+#   route_table_id = aws_route_table.app[each.key].id
+# }
 
 # 10. private route table - rds/db 
-
+# rds 인스턴스는 1개만 사용. 서브넷 2개 사용한다면
+resource "aws_route_table" "db" {
+    tags = {
+        Name = "${local.project}-db-rt"
+    }
+    vpc_id = aws_vpc.main.id
+}
 # 11. private route table assocation
+resource "aws_route_table_association" "db" {
+    for_each = aws_subnet.db
+    subnet_id = each.value.id
+    route_table_id = aws_route_table.db.id
+}
