@@ -92,15 +92,23 @@ DB-Private-A                   DB-Private-C
 └─ RDS Primary/Standby         └─ RDS Primary/Standby
 ```
 
-# 인프라 코드
+# 인프라 코드 [v] : 완료 [*] : 작성중
 ```
 /tf-step5
 L infra
-    L [*]version.tf    : 복사.tf 버전
-    L [*]provider.tf   : 복사.aws 버전
+    L [v]version.tf    : 복사.tf 버전
+    L [v]provider.tf   : 복사.aws 버전
     L [*]variables.tf  : 복사 후 수정, 변수 정의
-    L locals.tf        : 신규. 반복 값 세팅
+    L [*]locals.tf        : 신규. 반복 값 세팅
 
 
-    L outputs.tf       : 생성값, 변수 등 출력
+    L [*]outputs.tf       : 생성값, 변수 등 출력
+```
+
+# 실행
+```
+terraform -chdir=./tf-step5/infra init
+terraform -chdir=./tf-step5/infra fmt
+terraform -chdir=./tf-step5/infra validate
+terraform -chdir=./tf-step5/infra plan
 ```

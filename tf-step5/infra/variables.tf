@@ -16,26 +16,26 @@ variable "environment" {
 }
 
 variable "instance_type" {
-  default = "t3.micro"
+  default     = "t3.micro"
   description = "WEB/WAS 서비스의 EC2 인스턴스 유형"
-  type = string
+  type        = string
 }
 
-variable "web_desired_capacity"{
-  default = 2
+variable "web_desired_capacity" {
+  default     = 2
   description = "WEB 서비스의 EC2 인스턴스 개수"
-  type = number
+  type        = number
 }
 
-variable "was_desired_capacity"{
-  default = 2
+variable "was_desired_capacity" {
+  default     = 2
   description = "was 서비스의 EC2 인스턴스 개수"
-  type = number
+  type        = number
 }
 
-variable "my_id"{
-  default = "ai-cp2-07"
+variable "my_id" {
+  default     = "ai-cp2-07"
   description = "인프라 관리자/프로젝트 관리 구분값"
-  type = string
+  type        = string
 }
 # DB: rds-mysql 섹션
