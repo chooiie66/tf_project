@@ -60,7 +60,7 @@ resource "aws_route_table" "public" {
   tags = {
     Name = "ai-cp2-07-public-rt"
   }
-  vpc_id = aws_vpc.main.id 
+  vpc_id = aws_vpc.main.id
   route {
     cidr_block = "0.0.0.0/0"
     gateway_id = aws_internet_gateway.public.id
@@ -68,9 +68,9 @@ resource "aws_route_table" "public" {
 }
 # 5. public route table association
 resource "aws_route_table_association" "public" {
-    # public 서브넷이 az 지원으로 2개로 변경되었음 -> 대응
-    for_each     = aws_subnet.public    # 동적으로12개가 생성되어있음.
-  subnet_id      = each.value.id        # 서브넷은 각각 (a,c)
+  # public 서브넷이 az 지원으로 2개로 변경되었음 -> 대응
+  for_each       = aws_subnet.public # 동적으로12개가 생성되어있음.
+  subnet_id      = each.value.id     # 서브넷은 각각 (a,c)
   route_table_id = aws_route_table.public.id
 }
 
@@ -115,14 +115,14 @@ resource "aws_route_table_association" "public" {
 # 10. private route table - rds/db 
 # rds 인스턴스는 1개만 사용. 서브넷 2개 사용한다면
 resource "aws_route_table" "db" {
-    tags = {
-        Name = "${local.project}-db-rt"
-    }
-    vpc_id = aws_vpc.main.id
+  tags = {
+    Name = "${local.project}-db-rt"
+  }
+  vpc_id = aws_vpc.main.id
 }
 # 11. private route table assocation
 resource "aws_route_table_association" "db" {
-    for_each = aws_subnet.db
-    subnet_id = each.value.id
-    route_table_id = aws_route_table.db.id
+  for_each       = aws_subnet.db
+  subnet_id      = each.value.id
+  route_table_id = aws_route_table.db.id
 }

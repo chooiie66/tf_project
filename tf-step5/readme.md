@@ -123,3 +123,9 @@ terraform -chdir=./tf-step5/infra fmt
 terraform -chdir=./tf-step5/infra validate
 terraform -chdir=./tf-step5/infra plan
 ```
+
+# 인프라 구성 관계도
+```
+#graphviz 설치
+winget install --id Graphviz.Graphviz -e
+```
