@@ -4,5 +4,41 @@
 ###########################
 
 # 1. 증감 대상 web, was asg 각각 생성
+resource "aws_autoscaling_group" "web"{
+    name = "${local.project}-web-asg"
+    # 평시(장애 발생시) : 2대, 트래픽 몰릴 때 최대 4대 배치
+    min_size = 2
+    max_size = 4
+    # 기본 디자인 => 2개 가용영역이므로 최소 총 2개를 배치 적절함.
+    desired_capacity = var.web_desired_capacity
 
-# 2. 증감 조건 -> CPU 측정 등 각각 생성 
+    # n개 ec2는 서브넷의 가용영역별로 구성 -> 
+    vpc_zone_identifier = [ for subnet in aws_subnelement]
+    # 로드 밸랜서 타겟 그룹 배치
+    target_group_arns = [ aws_lb_target_group.web.arn]
+    # 헬시 체크 확인 => ELB 지정
+    health_check_type = "ELB" # 탄력적 부하 분산 서비스
+    # ec2 서버 구성된 후 서비스가 즉시 안될 수 있음. -> 헬시 체크는 실패할 수 있음. -> 최초 구성/업데이트 등 이슈 
+    #    -> 특정 시간까지 정상 간주
+    health_check_grace_period = 180     # 3분. 설정값
+
+    # ASG에서 ec2 구성 -> 런치 템플릿 활용 -> 필요시 찍어내듯이 구성
+    launch_template {
+      # 템플릿 참조 구성
+      id = 템플릿리소스의 id
+      version = "$Lastest"
+    }
+    
+
+
+}
+# resource "aws_autoscaling_group" "was"{
+#     name = "${local.project}-was-asg"
+# }
+# # 2. 증감 조건 -> CPU 측정 등 각각 생성 
+# resource "aws_autoscaling_policy" "web_cpu"{
+    
+# }
+# resource "aws_autoscaling_policy" "was_cpu"{
+    
+# }
