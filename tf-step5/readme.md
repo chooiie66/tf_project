@@ -113,7 +113,8 @@ L infra
     L [v]alb.tf           : load balancer 신규
     L [*]asg.tf           : auto scaling 그룹 신규 -> 장애 발생 시 대응 시나리오 반영 -> 조건 부여 
     L launch_template.tf  : ec2 구성 
-    L data.tf             : 데이터 조회 전용
+    L [v]data.tf          : 데이터 조회 전용
+    L iam.tf              : 권한, 역할, 정책, 프로필 등 구성 용도  
 
     L [*]outputs.tf       : 생성값, 변수 등 출력
 ```
