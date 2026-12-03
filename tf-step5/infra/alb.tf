@@ -22,7 +22,17 @@ resource "aws_lb" "public" {
 }
 # 2. LB가 주기적으로 대상 EC2의 상태를 체크 ( == AUTO)
 resource "aws_lb_target_group" "web"{
-
+    # 기본 정보
+    name        = "${local.project}-web-tg" # tg : targetGroup 
+    port        = 80
+    protocol    = "HTTP"
+    target_type = "instance"
+    vpc_id      = aws_vpc.main.id
+    # 주기적 점검 내용:
+    # 태그 
+    tags = {
+        Name = "${local.project}-web-TG"
+    }
 }
 # 3. 80 요청 -> 전달, 리스너 구성
 resource "aws_lb_listener" "public_http" {
