@@ -54,9 +54,11 @@ Github -> Github Action : CI 담당 / ArgoCD : CD 담당 -> ECR/EKS 관여
     - 향후 쿠버네틱스로 대체되는 구조 고려
 
 # 구성도
-- 트래픽 이동 중심 표현
+- 트래픽 이동 중심 표현 -> `EC2 앞에 auto scaling, load balancer 배치, 멀티AZ`
 ```
 Internet (외부망, 퍼블릭, 인터넷)
+   |
+  IGW       (인터넷 게이트웨이) -> 멀티 az 지원하도록 설정
    │
 Public ALB (EIP, 도메인, 퍼블릿 서브넷)
    │
@@ -75,19 +77,63 @@ RDS MySQL Multi-AZ (고가용성, db 용량이 부족 -> 자동증가 설정-> A
 └─ Standby
 ```
 
-- 네트워크 중심 구조
+- 네트워크 중심 구조 -> 멀티 AZ 고려 설계
 ```
+vpc : 10.0.0.0/16   
+───────────────────────────────────────────────
 ap-northeast-2a               ap-northeast-2c
 ───────────────────────────────────────────────
 Public-A                       Public-C
+(10.0.1.0/24)                  (10.0.2.0/24)
 ├─ Public ALB                  ├─ Public ALB
-└─ NAT Gateway-A               └─ NAT Gateway-C
+└─ (-)NAT Gateway-A            └─ (-)NAT Gateway-C
 
 App-Private-A                  App-Private-C
+(10.0.11.0/24)                  (10.0.12.0/24)
 ├─ WEB ASG                     ├─ WEB ASG
 ├─ Internal ALB                ├─ Internal ALB
 └─ WAS ASG                     └─ WAS ASG
 
 DB-Private-A                   DB-Private-C
+(10.0.21.0/24)                  (10.0.22.0/24)
 └─ RDS Primary/Standby         └─ RDS Primary/Standby
+```
+
+# 인프라 코드 [v] : 완료 [*] : 작성중
+```
+/tf-step5
+L infra
+    L [v]version.tf    : 복사.tf 버전
+    L [v]provider.tf   : 복사.aws 버전
+    L [*]variables.tf  : 복사 후 수정, 변수 정의
+    L [*]locals.tf     : 신규. 반복 값 세팅
+    
+    L [v]vpc.tf           : vpc, subnet, igw, nat gateway(x), route table/az, alb 연결, rds 연결 
+    L [v]sg.tf            : 보안그룹, alb, web, internal alb, was, db
+    L [v]alb.tf           : load balancer 신규
+    L [*]asg.tf           : auto scaling 그룹 신규 -> 장애 발생 시 대응 시나리오 반영 -> 조건 부여 
+    L launch_template.tf  : ec2 구성 
+    L [v]data.tf          : 데이터 조회 전용
+    L [v]iam.tf              : 권한, 역할, 정책, 프로필 등 구성 용도  
+
+    L userdata-web.sh.tftpl : web용 ec2에 인스턴스 생성 후 즉시 실행된 스크립트 (ci/cd 없어서 대체한 것)
+    L [*]outputs.tf       : 생성값, 변수 등 출력
+```
+
+# 실행
+```
+terraform -chdir=./tf-step5/infra init
+terraform -chdir=./tf-step5/infra fmt
+terraform -chdir=./tf-step5/infra validate
+terraform -chdir=./tf-step5/infra plan
+```
+
+# 인프라 구성 관계도
+- terraform graph => 이미지로 저장(png | svg) => 관계도 시각화
+```
+# graphviz 설치
+winget install --id Graphviz.Graphviz -e
+
+# 설치 확인
+dot -V
 ```
