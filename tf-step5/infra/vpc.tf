@@ -14,35 +14,37 @@ resource "aws_vpc" "main" {
 # 2. subnet
 ## 2-1. public alb/nat(x) subnet    - alb, nat gateway(x) : readme.md 참고. alb : 로드밸런서
 resource "aws_subnet" "public" {
-    # 반복 세팅 => cidr 블록 n개 준비 -> multi az, tag 순서대로 세팅되게 구성
-    for_each                = local.public_subnets
-    availability_zone       = local.azs[each.key]
-    tags = {
-        Name = "${local.project}-public-${upper(each.key)}"
-    }
-    vpc_id                  = aws_vpc.main.id
-    cidr_block              = each.value
-    map_public_ip_on_launch = true
+  # 반복 세팅 => cidr 블록 n개 준비 -> multi az, tag 순서대로 세팅되게 구성
+  for_each          = local.public_subnets
+  availability_zone = local.azs[each.key]
+  tags = {
+    Name = "${local.project}-public-${upper(each.key)}"
+  }
+  vpc_id                  = aws_vpc.main.id
+  cidr_block              = each.value
+  map_public_ip_on_launch = true
 }
 ## 2-2. private [application] subnet- web, internal alb, was
 resource "aws_subnet" "app" {
+  for_each          = local.app_subnets
+  availability_zone = local.azs[each.key]
   tags = {
-    Name = "${local.project}-public-subnet"
+    Name = "${local.project}-app-${upper(each.key)}"
   }
-  vpc_id                  = aws_vpc.ai-cp2-07-vpc.id
-  cidr_block              = "10.0.1.0/24"
-  availability_zone       = "ap-northeast-2a"
-  map_public_ip_on_launch = true
+  vpc_id                  = aws_vpc.main.id
+  cidr_block              = each.value
+  map_public_ip_on_launch = false # private
 }
 ## 2-3. private [db/rds] subnet     - rds/web
 resource "aws_subnet" "db" {
+  for_each          = local.db_subnets
+  availability_zone = local.azs[each.key]
   tags = {
-    Name = "ai-cp2-07-public-subnet"
+    Name = "${local.project}-db-${upper(each.key)}"
   }
-  vpc_id                  = aws_vpc.ai-cp2-07-vpc.id
-  cidr_block              = "10.0.1.0/24"
-  availability_zone       = "ap-northeast-2a"
-  map_public_ip_on_launch = true
+  vpc_id                  = aws_vpc.main.id
+  cidr_block              = each.value
+  map_public_ip_on_launch = false # private
 }
 
 # 3. public igw 
