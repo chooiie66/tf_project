@@ -57,6 +57,8 @@ Github -> Github Action : CI 담당 / ArgoCD : CD 담당 -> ECR/EKS 관여
 - 트래픽 이동 중심 표현 -> `EC2 앞에 auto scaling, load balancer 배치, 멀티AZ`
 ```
 Internet (외부망, 퍼블릭, 인터넷)
+   |
+  IGW       (인터넷 게이트웨이) -> 멀티 az 지원하도록 설정
    │
 Public ALB (EIP, 도메인, 퍼블릿 서브넷)
    │
