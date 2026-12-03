@@ -109,7 +109,7 @@ L infra
     L [*]locals.tf     : 신규. 반복 값 세팅
     
     L [v]vpc.tf           : vpc, subnet, igw, nat gateway(x), route table/az, alb 연결, rds 연결 
-    L sg.tf            : 보안그룹, alb, web, internal alb, was, db
+    L [v]sg.tf            : 보안그룹, alb, web, internal alb, was, db
     L alb.tf           : load balancer 신규
     L asg.tf           : auto scaling 그룹 신규 -> 장애 발생 시 대응 시나리오 반영 -> 조건 부여 
 

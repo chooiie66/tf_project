@@ -47,7 +47,7 @@ resource "aws_security_group" "web"{
     }
 }
 # internal ALB : 인바운드 8000 port
-resource "aws_security_group" "internal ALB"{
+resource "aws_security_group" "internal_ALB"{
     vpc_id = aws_vpc.main.id
     name = "${local.project}-Internal-ALB-sg"
     tags = {
