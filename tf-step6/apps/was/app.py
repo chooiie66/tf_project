@@ -16,6 +16,7 @@ def required_env(name: str) -> str:
     return value
 
 def db_connection():
+    # DB_HOST, DB_PORT , ... 등은 인프라 구성 후, 출력값을 획득 -> 스크립트 전달 -> 이미지 구성시 주입
     return pymysql.connect(
         host=required_env("DB_HOST"),
         port=int(os.getenv("DB_PORT", "3306")),
