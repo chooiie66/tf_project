@@ -10,7 +10,7 @@ resource "aws_launch_template" "web"{
     # ec2 인스턴스에 접속하는 방식 SSM 접속 지정(pem x) -> iam.tf
     iam_instance_profile {
         # 커스텀 구성한 role 부여 -> ec2 권한, ssm 권한을 가진 role.
-        name = aws_iam_instance_profile.ec2_ssm
+        name = aws_iam_instance_profile.ec2_ssm.name
     }
     # 서버 구성 후 초기 작업 -> 쉘 스크립트를 구성 배치 (임의편성, CI/CD 없어서 배치)
     # shell script를 읽어서 -> baset64encode 처리 -> user_data 세팅 -> ec2 구성되면 자동 실행 처리
@@ -44,13 +44,13 @@ resource "aws_launch_template" "was"{
     vpc_security_group_ids = [ aws_security_group.was.id ] 
 
     iam_instance_profile {
-        name = aws_iam_instance_profile.ec2_ssm
+        name = aws_iam_instance_profile.ec2_ssm.name
     }
     user_data = base64encode( templatefile("${path.module}/userdata-was.sh.tftpl", 
     {
       # rds 서비스를 통해서 동적으로 생성된 db의 정보 전달
       db_host = aws_db_instance.mysql.address
-      db_port = aws_db_instance.mysql.port`
+      db_port = aws_db_instance.mysql.port
       db_name = var.db_name
       db_user = var.db_username
     })
