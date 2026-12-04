@@ -14,16 +14,16 @@ data "aws_iam_policy_document" "ec2_assume" {
         # ec2 조회
         principals {
             type = "Service"
-            identifiers = ["ec2.amazon.com"] # s3.amazon.com => 서비스명.amazon.com 
+            identifiers = ["ec2.amazonaws.com"] # s3.amazon.com => 서비스명.amazon.com 
         }
     }
 }
 # 2. role 생성
-resource "aws_iam_role" "ec2_role"{
-    # 역할명 (고유해야함 -> 본인 번호 개입)
-    name = "${local.project}-ec2-ssm-role"
-    # json 형태로 제공 
-    assume_role_policy = data.aws_iam_policy_document.ec2_assume.json
+resource "aws_iam_role" "ec2_role" {
+  # 역활명(고유해야함 -> 본인 번호 개입)
+  name = "${local.project}-ec2-ssm-role"
+  # json 형태로 제공 
+  assume_role_policy = data.aws_iam_policy_document.ec2_assume.json
 }
 
 # 3. role(역할) 에 정책을 연결 -> ssm 기능 추가 
