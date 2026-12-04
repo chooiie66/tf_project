@@ -21,3 +21,37 @@
 
 - AWS EKS 중심 기반 구성
 ![AWS EKS 중심 기반 구성](./쿠버네티스구조_1.png)
+
+# 트래픽 흐름도
+```
+                         Internet
+                            │
+                            ▼
+                 AWS Application Load Balancer
+                            │
+                      Kubernetes Ingress
+                            │
+                            ▼
+                    WEB Service(ClusterIP)
+                            │
+                ┌───────────┴───────────┐
+                ▼                       ▼
+          WEB Pod 1                 WEB Pod 2
+        Nginx Container           Nginx Container
+                │
+                └───────────┬───────────┘
+                            │
+                            ▼
+                    WAS Service(ClusterIP)
+                            │
+                ┌───────────┴───────────┐
+                ▼                       ▼
+          WAS Pod 1                 WAS Pod 2
+        FastAPI Container         FastAPI Container
+                │                       │
+                └───────────┬───────────┘
+                            │
+                            ▼
+                     Amazon RDS MySQL
+                      Multi-AZ 구성
+```
