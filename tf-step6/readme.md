@@ -82,3 +82,24 @@
 | 기타 구성 | |  |
 | Container Image | Amazon ECR                | WEB/WAS 이미지 저장       |
 | Database        | Amazon RDS                | MySQL 데이터 저장         |
+
+# 구조
+```
+/tf-step6
+L apps                      : 컨테이너를 구성하는 이미지 작성용
+    L web                   : nginx   관련
+        L dockerfile
+        L index.html
+        L nginx.conf
+    L was                   : fastapi 관련
+        L dockerfile
+        L app.py
+        L requirements.txt
+        L 
+L infra                     : 인프라 구성
+    L *.tf
+    L *.tfvars
+L k8s (kubernetics)         : 쿠버네티스 구성
+    L *.yaml.tpl
+L 스크립트파일(bat | shell)  : 인프라 구성, 이미지 구성등 연계 작업용
+```
