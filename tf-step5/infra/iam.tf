@@ -14,7 +14,7 @@ data "aws_iam_policy_document" "ec2_assume" {
         # ec2 조회
         principals {
             type = "Service"
-            identifiers = ["ec2.amazon.com"] # s3.amazon.com => 서비스명.amazon.com 
+            identifiers = ["ec2.amazonaws.com"] # s3.amazon.com => 서비스명.amazon.com 
         }
     }
 }

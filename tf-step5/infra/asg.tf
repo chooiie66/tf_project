@@ -13,7 +13,7 @@ resource "aws_autoscaling_group" "web"{
     desired_capacity = var.web_desired_capacity
 
     # n개 ec2는 서브넷의 가용영역별로 구성 -> 
-    vpc_zone_identifier = [ for subnet in aws_subnet:web.subnet.id]
+    vpc_zone_identifier = [for subnet in aws_subnet.app : subnet.id]
     # 로드 밸랜서 타겟 그룹 배치
     target_group_arns = [ aws_lb_target_group.web.arn]
     # 헬시 체크 확인 => ELB 지정
