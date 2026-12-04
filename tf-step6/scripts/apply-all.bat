@@ -10,12 +10,12 @@ set "ROOT_DIR=%~dp0"
 if "%ROOT_DIR:~-1%"=="..\" set "ROOT_DIR=%ROOT_DIR:~0,-1%"
 set "INFRA_DIR=%ROOT_DIR%\infra"
 
-if not defined APP_NAMESPACE set "APP_NAMESPACE=ai-cp2-15"
+if not defined APP_NAMESPACE set "APP_NAMESPACE=ai-cp2-07"
 if not defined IMAGE_TAG set "IMAGE_TAG=k8s-auto"
 if not defined PYTHON_CMD set "PYTHON_CMD=python"
 
-set "SECRET_JSON_FILE=%TEMP%\ai-cp2-15-rds-secret-%RANDOM%.json"
-set "DB_ENV_FILE=%TEMP%\ai-cp2-15-rds-env-%RANDOM%.txt"
+set "SECRET_JSON_FILE=%TEMP%\ai-cp2-07-rds-secret-%RANDOM%.json"
+set "DB_ENV_FILE=%TEMP%\ai-cp2-07-rds-env-%RANDOM%.txt"
 
 echo.
 echo ============================================================
