@@ -86,14 +86,12 @@ resource "aws_autoscaling_group" "was"{
         # 태그 
         dynamic "tag" {
           for_each = merge(local.common_tags, {Name = "${local.project}-ASG-WEB"
-          Tier= "web"
-          } )
+          Tier= "web"})
           content {
             key = tag.key 
             value = tag.value
             propagate_at_launch = true
           }
-          
         }
 }
 # # 2. 증감 조건 -> CPU 측정 등 각각 생성 

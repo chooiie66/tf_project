@@ -38,5 +38,25 @@ resource "aws_launch_template" "web"{
 # was ec2 -> ASG에 의해 초기구성/ ec2 증가시 사용
 ###########################
 resource "aws_launch_template" "was"{
-    
+    name_prefix = "${local.project}-was-"           
+    image_id    =  data.aws_ami.amazon_linux.id     
+    instance_type = var.instance_type               
+    vpc_security_group_ids = [ aws_security_group.was.id ] 
+
+    iam_instance_profile {
+        name = aws_iam_instance_profile.ec2_ssm
+    }
+    user_data = base64encode( templatefile("${path.module}/userdata-web.sh.tftpl", 
+    {internal_alb_dns= aws_lb.internal.dns_name})
+    )
+    tag_specifications {
+      resource_type = "instance"
+      tags = merge(local.common_tags, {
+        Name = "${local.project}-WEB"
+        Tier = "web" 
+      })
+    }
+    lifecycle {
+        create_before_destroy = true
+    }
 }
