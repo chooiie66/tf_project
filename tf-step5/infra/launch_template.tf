@@ -49,10 +49,10 @@ resource "aws_launch_template" "was"{
     user_data = base64encode( templatefile("${path.module}/userdata-was.sh.tftpl", 
     {
       # rds 서비스를 통해서 동적으로 생성된 db의 정보 전달
-      db_host = 
-      db_port = 
-      db_name = 
-      db_user =
+      db_host = aws_db_instance.mysql.address
+      db_port = aws_db_instance.mysql.port`
+      db_name = var.db_name
+      db_user = var.db_username
     })
     )
     tag_specifications {
