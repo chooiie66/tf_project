@@ -117,7 +117,12 @@ L infra
     L [v]iam.tf              : 권한, 역할, 정책, 프로필 등 구성 용도  
 
     L userdata-web.sh.tftpl : web용 ec2에 인스턴스 생성 후 즉시 실행된 스크립트 (ci/cd 없어서 대체한 것)
+    L userdata-was.sh.tftpl
+    L [*]rds.tf           : mysql 생성
+
+    
     L [*]outputs.tf       : 생성값, 변수 등 출력
+
 ```
 
 # 실행
