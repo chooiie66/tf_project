@@ -98,5 +98,13 @@ L output.tf
             - CIDR 가용영역 설정
             - 가용영역 AZ 지정
         - Gateway 설정
+            - internet gateway 생성
+                - 이름/ 태그 - 선택사항
+                - tag : 태그를 사용해 리소스를 검색 및 필터링 가능.
         - routing table 설정
+            - routing table은 igw 와 subnet을 연결한다.
+
         - public subnet 과 routing table 연결
+            - aws_route_table_association 의 resource를 만든다.
+            - subnet_id = aws_subnet.public.id
+            - route_table_id = aws_route_table.public.id
