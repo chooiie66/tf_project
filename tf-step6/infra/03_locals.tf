@@ -33,4 +33,10 @@ locals{
             cidr= var.db_subnet_cidrs[index]
         }
     }
+    # 공용 태그
+    common_tags = {
+        Project = var.project_name
+        Environment = var.environment
+        ManageBy = "Terraform"
+    }
 }
