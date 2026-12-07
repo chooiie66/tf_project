@@ -53,13 +53,13 @@ variable "db_subnet_cidrs" {
 #------------------------------------
 # EKS 관련 변수
 #------------------------------------
-variable "Kubernetes_version"{
-  default = "1.35"
+variable "Kubernetes_version" {
+  default     = "1.35"
   description = " 최신 버전보다 2단계 하위 사용 -> 최신까지 변경"
-  type = string
+  type        = string
 }
-variable "cluster_endpoint_public_access_cidrs"{
-  default = ["0.0.0.0/0"]
+variable "cluster_endpoint_public_access_cidrs" {
+  default     = ["0.0.0.0/0"]
   description = "EKS public api 접근할 수 있는 CIDR 범위"
-  type = list(string)
+  type        = list(string)
 }
