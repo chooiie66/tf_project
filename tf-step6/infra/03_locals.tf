@@ -1,80 +1,37 @@
-# #-------------------------------------
-# # 반복,상수값들, 조합 문자열들 구성
-# #---------------------------------------
-# locals {
-#   cluster_name = "${var.project_name}-${var.environment}-ct"
-#   # 멀티 AZ (가용영역)
-#   az_keys = ["a", "c"]
-#   # 퍼블릭 subnet의 az와 cidr 블럭 구성(반복)
-#   public_subnet = {
-#     for index, key in local.az_keys : key => {
-#       az   = var.availability_zones[index]
-#       cidr = var.public_subnet_cidrs[index]
-#     }
-#   }
-#   # 출력값
-#   public_subnets = {
-#     a = {
-#       as   = "ap-northeast-2"
-#       cidr = "10.0.1.0/24"
-#     }
-#   }
-#   # app subnet
-#   app_subnets = {
-#     for index, key in local.az_keys : key => {
-#       az   = var.availability_zones[index]
-#       cidr = var.app_subnet_cidrs
-#     }
-#   }
-#   # db subnet
-#   db_subnets = {
-#     for index, key in local.az_keys : key => {
-#       az   = var.availability_zones[index]
-#       cidr = var.db_subnet_cidrs[index]
-#     }
-#   }
-#   # 공용 태그
-#   common_tags = {
-#     Project     = var.project_name
-#     Environment = var.environment
-#     ManageBy    = "Terraform"
-#   }
-# }
-# ───────────────────────────
-# 반복, 상수값들, 조합 문자열등 구성
-# ───────────────────────────
+#-------------------------------------
+# 반복,상수값들, 조합 문자열들 구성
+#---------------------------------------
 locals {
-  # 쿠버네티스 > 데이터 플레인 > 클러스터명
-  cluster_name  = "${var.project_name}-${var.environment}-ct"
+ # 쿠버네티스 > 데이터 플레인 > 클러스터명
+  cluster_name = "${var.project_name}-${var.environment}-ct"
   # 멀티 AZ (가용영역)
-  az_keys       = ["a","c"]
-  # 퍼블릭 subnet의 az와 cidr 블럭 구성 (반복)
-  public_subnets= {
-    for index, key in local.az_keys: key => {
-        az   = var.availability_zones[index]
-        cidr = var.public_subnet_cidrs[index]
+  az_keys = ["a", "c"]
+  # 퍼블릭 subnet의 az와 cidr 블럭 구성(반복)
+  public_subnets = {
+    for index, key in local.az_keys : key => {
+      az   = var.availability_zones[index]
+      cidr = var.public_subnet_cidrs[index]
     }
   }
   # 출력값
-  #   public_subnets={
-  #     a = {
-  #         as   = "ap-northeast-2a"
-  #         cidr = "10.0.1.0/24"
-  #     } 
-  #     ...
+  # public_subnets = {
+  #   a = {
+  #     as   = "ap-northeast-2"
+  #     cidr = "10.0.1.0/24"
   #   }
-  # app 서브넷 
+  # }
+  # app subnet
   app_subnets = {
-    for index, key in local.az_keys: key => {
-        az   = var.availability_zones[index]
-        cidr = var.app_subnet_cidrs[index]
+    for index, key in local.az_keys : key => {
+      az   = var.availability_zones[index]
+      cidr = var.app_subnet_cidrs
     }
   }
-  # db 서브넷 
-  db_subnets  = {
-    for index, key in local.az_keys: key => {
-        az   = var.availability_zones[index]
-        cidr = var.db_subnet_cidrs[index]
+  # db subnet
+  db_subnets = {
+    for index, key in local.az_keys : key => {
+      az   = var.availability_zones[index]
+      cidr = var.db_subnet_cidrs[index]
     }
   }
   # 공용 태그
@@ -83,4 +40,65 @@ locals {
     Environment = var.environment
     ManageBy    = "Terraform"
   }
-}   
+}
+# EKS Cluster 관련 추가 정책 등
+locals {
+  eks_cluster_policies ={
+
+  }
+}
+
+# 워커 노드(ec2) 관련, ECR Pull 관련 추가 정책등.
+locals {
+  eks_auto_mode_policies = {
+      worker = "arn:aws:iam::aws::policy/"
+      ecr = "arn:aws:iam::aws::policy/"
+      block_storage ="arn:aws:iam::aws::policy/"
+      load_balancing="arn:aws:iam::aws::policy/"
+      networking = "arn:aws:iam::aws::policy/"
+  }
+}
+# ───────────────────────────
+# 반복, 상수값들, 조합 문자열등 구성
+# ───────────────────────────
+# locals {
+#   # 쿠버네티스 > 데이터 플레인 > 클러스터명
+#   cluster_name  = "${var.project_name}-${var.environment}-ct"
+#   # 멀티 AZ (가용영역)
+#   az_keys       = ["a","c"]
+#   # 퍼블릭 subnet의 az와 cidr 블럭 구성 (반복)
+#   public_subnets= {
+#     for index, key in local.az_keys: key => {
+#         az   = var.availability_zones[index]
+#         cidr = var.public_subnet_cidrs[index]
+#     }
+#   }
+#   # 출력값
+#   #   public_subnets={
+#   #     a = {
+#   #         as   = "ap-northeast-2a"
+#   #         cidr = "10.0.1.0/24"
+#   #     } 
+#   #     ...
+#   #   }
+#   # app 서브넷 
+#   app_subnets = {
+#     for index, key in local.az_keys: key => {
+#         az   = var.availability_zones[index]
+#         cidr = var.app_subnet_cidrs[index]
+#     }
+#   }
+#   # db 서브넷 
+#   db_subnets  = {
+#     for index, key in local.az_keys: key => {
+#         az   = var.availability_zones[index]
+#         cidr = var.db_subnet_cidrs[index]
+#     }
+#   }
+#   # 공용 태그
+#   common_tags = {
+#     Project     = var.project_name
+#     Environment = var.environment
+#     ManageBy    = "Terraform"
+#   }
+# }   
