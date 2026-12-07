@@ -20,3 +20,32 @@ variable "project_name"{
     description = "리소스에 적용한 프로젝트 명"
     type = string
 }
+
+#------------------------------------
+# vpc, 서브넷(2개), AZ, CIDR 배치
+#-----------------------------------
+variable "vpc_cidr" {
+  default = "10.0.0.0/16"
+  description = "VPC의 CIDR 블럭 값, 앞 2자리 고정"
+  type = string
+}
+variable "availability_zones" {
+  default = ["${aws_region}a","${aws_region}c"]
+  description = "Multi AZ 구성에 사용할 가용 영역 2개"
+  type = list(string)
+}
+variable "public_subnet_cidrs" {
+  default = ["10.0.1.0/24","10.0.2.0/24"]
+  description = "public subnet CIDR 목록"
+  type = list(string)
+}
+variable "app_subnet_cidrs" {
+  default = ["10.0.11.0/24","10.0.12.0/24"]
+  description = "pod용 private subnet CIDR 목록"
+  type = list(string)
+}
+variable "db_subnet_cidrs" {
+  default = ["10.0.21.0/24","10.0.22.0/24"]
+  description = "rds 전용 private public subnet CIDR 목록"
+  type = list(string)
+}
