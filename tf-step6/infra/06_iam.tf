@@ -8,7 +8,16 @@
 # EKS Cluster
 # 1. aws_iam_policy_document 정책 조회(data)
 data "aws_iam_policy_document" "eks_cluster"{
-
+    statement{
+        effect = "Allow" #허가
+        actions = ["sts:AssumeRole",
+                "sts:TagSession"]
+        # EKS 서비스에서만 해당 역할을 사용하도록 허가.
+        principals {
+            type = "Service"
+            identifiers = ["ec2.amazonaws.com"]
+        }
+    }
 }
 # 2. aws_iam_role 역할 생성 (resource)
 resource "aws_iam_role" "eks_cluster"{
@@ -19,9 +28,19 @@ resource "aws_iam_role_policy_attachment" "eks_cluster"{
 
 }
 # EKS AUTO mode
+# 자동으로 생성되는 ec2(node 포지션)가 EKS 참여, ECR PULL 할때 문제 없도록 권한 부여
 # 1. aws_iam_policy document 정책 조회(data)
 data "aws_iam_role_policy_document" "eks_auto_mode"{
-
+    statement{
+        effect = "Allow" #허가
+        actions = ["sts:AssumeRole",
+                "sts:TagSession"]
+        # EKS 서비스에서만 해당 역할을 사용하도록 허가.
+        principals {
+            type = "Service"
+            identifiers = ["ec2.amazonaws.com"]
+        }
+    }
 }
 # 2. aws_iam_role 역할 생성(resource)
 resource "aws_iam_role" "eks_auto_mode"{
