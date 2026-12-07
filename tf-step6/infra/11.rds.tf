@@ -62,8 +62,6 @@ resource "aws_db_instance" "mysql" {
     apply_immediately = true
     # 태그 
     tags = {
-        Name = "${local.project}-rds-mysql"
+        Name = "${local.cluster_name}-rds-mysql"
     }
-
-
 }
