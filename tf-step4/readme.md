@@ -18,7 +18,7 @@ Internet
 |  [ Web ]                                      [ WAS / DB ]                   |
 |  [ NAT Gateway + EIP ]                               |                       |
 |       |                                              |                       |
-|       +-------------------- outbound only <----------+                       |
+|       +-------<------------ outbound only <----------+                       |
 |                                                                              |
 +------------------------------------------------------------------------------+
 
@@ -27,7 +27,7 @@ Internet
 # 리소스 구성
 ```
 AWS
-L VPC   
+L VPC   ( virtual private cloud )
     L Internet Gateway
         L Public Route Table
             L Public subnet
