@@ -1,16 +1,35 @@
 #----------------------------------
 # EKS 정보
 #-----------------------------------
-output "name" {
-    
+output "cluster_name" {
+    value = aws_eks_cluster.main.name
 }
-
+output "cluster_endpoint" {
+    value = aws_eks_cluster.main.endpoint
+}
+output "kubeconfig_command"{
+  value = "aws eks update-kubeconfig --region ${var.aws_region} --name ${aws_eks_cluster.main.name}"
+}
 
 #---------------------------------
 # ECR 정보
 #-----------------------------------
-
-
+output "web_ecr_repo_url" {
+    value = aws_ecr_repository.web.repository_url
+}
 #---------------------------------
 # RDS 정보
 #------------------------------------
+output "rds_endpoint"{
+    value = aws_db_instance.mysql.address
+}
+output "rds_db_name"{
+    value = var.db_name
+}
+# 비번 -> secret 관리자의 arn 정보 출력
+output "rds_admin_secret_arn"{
+    value = aws_db_instance.mysql.master_user_secret[0].secret_arn
+    # 민간 정보이므로 -> 숨김
+    sensitive = true # 마스킹 기능
+    # terraform output -raw rds_admin_secret_arn
+}
