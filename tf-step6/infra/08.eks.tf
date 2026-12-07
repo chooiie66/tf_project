@@ -24,17 +24,34 @@ resource "aws_eks_cluster" "main" {
 
     # EKS Auto Mode Compute 설정
     compute_config {
-      
+        # 오토모드에서 ec2(노드)를 자동 관리하는 기능
+        enabled = true
+        # 노드의 구성 => 노드 풀에서 가져와서 구성하겠다
+        node_pools = [
+            "gerneral-purpose", # web, was 등 pod를 실행하는 용도의 node
+            "system"            # 중요한 시스템 pod용. 
+        ]
+        # 오토 모드가 노드 풀의 타입에 맞춰서 용도에 맞는 node를 생성하는 역할
+        node_role_arn = aws_iam_role.eks_auto_mode
     }
     
     # 쿠버네티스 네트워크 설정
     kubernetes_network_config {
-      
+      # 쿠버네티스 클러스터 내부용 사용하는 가상 IP 대역 => VPC, pod, node 사용하는 CIDR과 겹치면 X
+      # 범위를 다르게 구성 => 충돌 X
+      service_ipv4_cidr = "172.20.0.0/16"
+      # 로드밸런스 서비스 활용
+      elastic_load_balancing {
+        enabled = true
+      }
     }
 
     # 쿠버네티스 영구 스토리지 설정
     storage_config {
-      
+      # 볼륨 생성 -> pod 연결 <= auto 모드에서 블록 스토리 관리 기능 활성화
+        block_storage {
+          enabled = true
+        }
     }
 
     # EKS가 사용하는 vpc, API, endpoint 설정
