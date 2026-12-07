@@ -24,11 +24,13 @@ locals{
         for index, key in local.az_keys: key => {
             az  = var.availability_zones[index]
             cidr= var.var.app_subnet_cidrs
+        }
     }
     # db subnet
     db_subnets = {
         for index, key in local.az_keys: key => {
             az  = var.availability_zones[index]
             cidr= var.db_subnet_cidrs[index]
+        }
     }
 }
