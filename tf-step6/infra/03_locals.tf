@@ -2,7 +2,7 @@
 # 반복,상수값들, 조합 문자열들 구성
 #---------------------------------------
 locals {
- # 쿠버네티스 > 데이터 플레인 > 클러스터명
+  # 쿠버네티스 > 데이터 플레인 > 클러스터명
   cluster_name = "${var.project_name}-${var.environment}-ct"
   # 멀티 AZ (가용영역)
   az_keys = ["a", "c"]
@@ -43,20 +43,20 @@ locals {
 }
 # EKS Cluster 관련 추가 정책 등
 locals {
-  eks_cluster_policies ={
-      worker = "arn:aws:iam::aws::policy/AmazonEKSClusterPolicy"
-      ecr = "arn:aws:iam::aws::policy/AmazonEKSComputePolicy"
-      block_storage ="arn:aws:iam::aws::policy/AmazonEKSBlockStoragePolicyV2"
-      load_balancing="arn:aws:iam::aws::policy/AmazonEKSLoadBalancingPolicy"
-      networking = "arn:aws:iam::aws::policy/AmazonEKSNetworkingPolicy"
+  eks_cluster_policies = {
+    worker         = "arn:aws:iam::aws::policy/AmazonEKSClusterPolicy"
+    ecr            = "arn:aws:iam::aws::policy/AmazonEKSComputePolicy"
+    block_storage  = "arn:aws:iam::aws::policy/AmazonEKSBlockStoragePolicyV2"
+    load_balancing = "arn:aws:iam::aws::policy/AmazonEKSLoadBalancingPolicy"
+    networking     = "arn:aws:iam::aws::policy/AmazonEKSNetworkingPolicy"
   }
 }
 
 # 워커 노드(ec2) 관련, ECR Pull 관련 추가 정책등.
 locals {
   eks_auto_mode_policies = {
-      worker = "arn:aws:iam::aws::policy/AmazonEKSWorkerNodeMinimalPolicy"
-      ecr = "arn:aws:iam::aws::policy/AmazonEC2ContainerRegistryPullOnly"
+    worker = "arn:aws:iam::aws::policy/AmazonEKSWorkerNodeMinimalPolicy"
+    ecr    = "arn:aws:iam::aws::policy/AmazonEC2ContainerRegistryPullOnly"
   }
 }
 # ───────────────────────────

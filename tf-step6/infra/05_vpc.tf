@@ -25,10 +25,10 @@ resource "aws_internet_gateway" "public" {
 # ───────────────────────────
 resource "aws_subnet" "public" {
   # 멀티 az (2개)
-  for_each          = local.public_subnets
-  availability_zone = each.value.az
-  cidr_block        = each.value.cidr
-  vpc_id            = aws_vpc.main.id
+  for_each                = local.public_subnets
+  availability_zone       = each.value.az
+  cidr_block              = each.value.cidr
+  vpc_id                  = aws_vpc.main.id
   map_public_ip_on_launch = true # public
   tags = {
     Name = "${local.cluster_name}-public-${upper(each.key)}"
@@ -37,26 +37,26 @@ resource "aws_subnet" "public" {
   }
 }
 resource "aws_subnet" "app" {
-  for_each          = local.app_subnets
-  availability_zone = each.value.az
+  for_each                = local.app_subnets
+  availability_zone       = each.value.az
   cidr_block              = each.value.cidr
-  vpc_id                  = aws_vpc.main.id  
+  vpc_id                  = aws_vpc.main.id
   map_public_ip_on_launch = false # private
   tags = {
     Name = "${local.cluster_name}-app-${upper(each.key)}"
     # 커스텀 태그 표시 -> 쿠버네티스 식별
     "kubernetes.io/role/internal-alb" = "1"
-  }  
+  }
 }
 resource "aws_subnet" "db" {
-  for_each          = local.db_subnets
-  availability_zone = each.value.az
+  for_each                = local.db_subnets
+  availability_zone       = each.value.az
   cidr_block              = each.value.cidr
-  vpc_id                  = aws_vpc.main.id  
+  vpc_id                  = aws_vpc.main.id
   map_public_ip_on_launch = false # private
   tags = {
     Name = "${local.cluster_name}-db-${upper(each.key)}"
-  }  
+  }
 }
 
 # ───────────────────────────
@@ -68,7 +68,7 @@ resource "aws_eip" "nat" {
   tags = {
     Name = "${local.cluster_name}-nat-eip-${upper(each.key)}"
   }
-  depends_on = [ aws_internet_gateway.public ]
+  depends_on = [aws_internet_gateway.public]
 }
 resource "aws_nat_gateway" "nat" {
   for_each      = aws_subnet.public
