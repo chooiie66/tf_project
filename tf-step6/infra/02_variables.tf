@@ -72,18 +72,18 @@ variable "additional_admin_role_arn" {
 #---------------------------------
 # RDS
 #----------------------------------
-variable "db_instance_class"{
-  default = "db.t3.micro"
-  type = string
+variable "db_instance_class" {
+  default     = "db.t3.micro"
+  type        = string
   description = " DB instance 클래스 값"
 }
-variable "db_name"{
-  default = "appdb"
-  type = string
+variable "db_name" {
+  default     = "appdb"
+  type        = string
   description = "초기 생성될 데이터베이스 이름"
 }
-variable "db_username"{
-  default = "admin"
-  type = string
+variable "db_username" {
+  default     = "admin"
+  type        = string
   description = "RDS 관리자 명"
 }

@@ -102,13 +102,13 @@ resource "aws_eks_cluster" "main" {
 # node, pod 등의 CPU 메모리 사용량 등을 수집 -> 모니터링 -> pod 확장/감소 -> 필요 시 node 증감 관여
 # 향후 모니터링 기능 관제 -> 프로메테우스 / 그라파나 등 활용 확인
 resource "aws_eks_addon" "metrics_server" {
-    cluster_name= aws_eks_cluster.main.name
-    addon_name  = "metrics-server"
-    resolve_conflicts_on_create = "OVERWRITE"
-    resolve_conflicts_on_update = "OVERWRITE"
-    tags = {
-        Name = "${local.cluster_name}-metrics-server"
-    }
+  cluster_name                = aws_eks_cluster.main.name
+  addon_name                  = "metrics-server"
+  resolve_conflicts_on_create = "OVERWRITE"
+  resolve_conflicts_on_update = "OVERWRITE"
+  tags = {
+    Name = "${local.cluster_name}-metrics-server"
+  }
 }
 
 #--------------------------------------------

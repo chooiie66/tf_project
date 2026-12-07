@@ -61,7 +61,7 @@ locals {
 }
 
 # ECR 저장소 하나로 묶음 -> 반복
-locals{
+locals {
   ecr_repositories = {
     web = aws_ecr_repository.web.name
     was = aws_ecr_repository.was.name
