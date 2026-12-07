@@ -87,7 +87,7 @@ resource "aws_eks_cluster" "main" {
     #권한 -> role 완성
     aws_iam_role_policy_attachment.eks_cluster,
     #권한 -> role 완성
-    aws_iam_role_policy_attachment.eks_automode,
+    aws_iam_role_policy_attachment.eks_auto_mode,
     # pod 배포된 네트워크 구성 완료
     aws_route_table_association.app,
     # 컨트롤 플레인 로그 기록할 세팅 완료
@@ -110,3 +110,7 @@ resource "aws_eks_addon" "metrics_server" {
         Name = "${local.cluster_name}-metrics-server"
     }
 }
+
+#--------------------------------------------
+# 추가 관리자 관리, 추가 등 처리 
+#--------------------------------------------
