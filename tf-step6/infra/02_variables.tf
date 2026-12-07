@@ -49,3 +49,12 @@ variable "db_subnet_cidrs" {
   description = "rds 전용 private public subnet CIDR 목록"
   type        = list(string)
 }
+
+#------------------------------------
+# EKS 관련 변수
+#------------------------------------
+variable "Kubernetes_version"{
+  default = "1.35"
+  description = " 최신 버전보다 2단계 하위 사용 -> 최신까지 변경"
+  type = string
+}
