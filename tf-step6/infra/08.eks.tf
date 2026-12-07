@@ -39,12 +39,25 @@ resource "aws_eks_cluster" "main" {
 
     # EKS가 사용하는 vpc, API, endpoint 설정
     vpc_config {
-      
+        # 모든 항목에 접근하는 for 과는 또 다른 방법
+        subnet_ids = values(aws_subnet.app)[*].id
+        # VPC 내부에서 private eks api endpoint 접속을 허용함
+        # pod는 private이다.
+        endpoint_private_access = true
+        # 로컬 PC에서 public eks api를 이용해 endpoint 접속을 허용 => OK 
+        endpoint_public_access = true       #CLI를 이용해 접근
+        # kubectl을 통해 api 호출될 때 어떤 CIDR 영역에서 허가할 것인가?
+        # 컨셉상 모든 대역 오픈, 실제는 개발자 PC, 사내에서만 접근 가능하도록 제한할 수 있음
+        public_access_cidrs = var.cluster_endpoint_public_access_cidrs
     }
 
     # 컨트롤 플레인 로그
     enabled_cluster_log_types = [
-
+        "api",               # API 요청
+        "audit",             # 누가 어떤 작업을 수행했는가 기록
+        "authenticator",     # AWS IAM 인증 처리        
+        "controllerManager", # Deployment, ReplicaSet 제어 > pod 수치/증감
+        "scheduler"          # Pod가 어떤 node에 배치되는가 기록
     ]
 
     # 태그
