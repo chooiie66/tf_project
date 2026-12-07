@@ -166,3 +166,11 @@ L scripts
 2. 테라폼을 이용해서 인프라 구성
 3. 쿠버네티스 관련 app.yaml.tpl 작성
 ```
+
+# 인프라 실행 점검
+```
+    terraform -chdir=./tf-step6/infra init
+    terraform -chdir=./tf-step6/infra fmt
+    terraform -chdir=./tf-step6/infra validate
+    terraform -chdir=./tf-step6/infra plan
+```
