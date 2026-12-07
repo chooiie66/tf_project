@@ -22,7 +22,7 @@ resource "aws_db_instance" "mysql" {
     engine          ="mysql"
     # 인스턴스 유형
     instance_class  =  var.db_instance_class
-#######스토리지########
+    #######스토리지########
     # 저장공간 -> 20 gib -> 6133(?)
     allocated_storage = 20
     # 최대 증가 가능값 지정 ( 필요시 자동 증가 )
