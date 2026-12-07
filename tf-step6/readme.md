@@ -147,3 +147,18 @@ L scripts
         - 이미지 빌드, 배포 등 전자동화 가능. 
     - 서비스 확장
         - web/was, db 1차 구성 => ci/cd 연계 => 모니터링 기능 추가 : 동일한 방식으로 관리됨.
+
+# 절차 
+```
+1. kubectl 설치 > C:\terraform\kubectl.exe (path 자동 설정됨)
+    - kubernetes control 
+    - 클러스터 관리, 제어하기 위한 CLI 도구
+    - pod/컨테이너  배포, 리소스 생성/삭제 상태 조회, 로그 확인 등 (외부에서 가능한 구조)
+```
+        kubectl -> internet -> alb -> ingress -> control plane -> API Server(컨트롤 플레인소속)
+            -> ...
+```
+    - 현재 스크립트에 명령어에 따른 작업들이 배치되어있음. 
+2. 테라폼을 이용해서 인프라 구성
+3. 쿠버네티스 관련 app.yaml.tpl 작성
+```
