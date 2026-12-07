@@ -48,12 +48,20 @@ resource "aws_eks_cluster" "main" {
     ]
 
     # 태그
-    tags = [
-
-    ]
+    tags = {
+        Name = local.cluster_name
+    }
 
     # 의존성
     depends_on = [ 
-        
+        #권한 -> role 완성
+        aws_iam_role_policy_attachment.eks_cluster,
+        #권한 -> role 완성
+        aws_iam_role_policy_attachment.eks_automode,
+        # pod 배포된 네트워크 구성 완료
+        aws_route_table_association.app,
+        # 컨트롤 플레인 로그 기록할 세팅 완료
+        aws_cloudwatch_log_group.eks
+
      ]
 }
