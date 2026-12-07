@@ -13,12 +13,12 @@ locals{
         }
     }
     # 출력값
-    # public_subnets={
-    #     a = {
-    #         as  = "ap-northeast-2" 
-    #         cidr= "10.0.1.0/24"
-    #     }
-    # }
+    public_subnets={
+        a = {
+            as  = "ap-northeast-2" 
+            cidr= "10.0.1.0/24"
+        }
+    }
     # app subnet
     app_subnets = {
         for index, key in local.az_keys: key => {

@@ -126,3 +126,7 @@ resource "aws_route_table_association" "db" {
   subnet_id      = each.value.id
   route_table_id = aws_route_table.db.id
 }
+
+depends_on = {
+  aws_internet_gateway
+}
