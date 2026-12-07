@@ -96,14 +96,14 @@ L apps                      : 컨테이너를 구성하는 이미지 작성용
         L requirements.txt
         L 
 L infra                     : 인프라 구성
-    L 01_versions.tf        : 버전
-    L 02_variables.tfvars   : 변수( 필요 시 외부 입력 )
+    L [v]01_versions.tf        : 버전
+    L [v]02_variables.tfvars   : 변수( 필요 시 외부 입력 )
     L 03_locals.tf          : 반복, 상수, 공용
     L 04_providers.tf       : aws, 리전, 공용태그
     L 05_vpc.tf             : vpc, subnet, igw, nat(x), route table
     L 06_iam.tf             : eks cluster role, auto mode role 구성
     L *07.logging.tf         : eks controll plane -> 발생 로그 -> cloud watch
-    L 08.eks.tf             : 쿠버네티스 구성, Auto mode 기반
+    L *08.eks.tf             : 쿠버네티스 구성, Auto mode 기반
     L 09.security.tf        : 보안그룹
     L *10.ecr.tf             : web/was 이미지 저장소, 관리 정책 = ci/cd 연계
     L 11.rds.tf             : mysql, aws secret manager
