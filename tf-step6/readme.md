@@ -174,3 +174,8 @@ L scripts
     terraform -chdir=./tf-step6/infra validate
     terraform -chdir=./tf-step6/infra plan
 ```
+
+# iam 추가되는 권한
+```
+
+```
