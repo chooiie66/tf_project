@@ -102,14 +102,14 @@ spec:
         app: web                              # 어플리케이션 라벨 web 
         tier: frontend                        # 티어 라벨 frontend -> 계층 식별용 
     spec:                                     # pod 스펙 (container, scheduling) 설정
-      topologySpreadConstraints:
-        - maxSkew: 1
-          minDomains: 2
-          topologyKey: topology.kubernetes.io/zone
-          whenUnsatisfiable: DoNotSchedule
+      topologySpreadConstraints:              # pod 가용 영역에서 분산에 대한 스케줄링 조건
+        - maxSkew: 1                          # 분산 계산을 할 때 편차의 최대 수
+          minDomains: 2                       # 분산 계산을 할 때 최소 적격(가용 가능한) pod의 수 (도메인 수)
+          topologyKey: topology.kubernetes.io/zone # 노드를 AZ를 분산 기준으로 사용함.
+          whenUnsatisfiable: DoNotSchedule    # 분산 조건을 만족 못하면 신규 pod로 배치 보류
           labelSelector:
             matchLabels:
-              app: web  
+              app: web                        # 대상 pod를 찾기 위해 라벨을 이용해 특정
       containers:                             # 컨테이너 구성
         - name: web                           # pod 내부에 생성되는 컨테이너의 이름:web
           image: ${WEB_IMAGE}                 # 컨테이너 생성 => 이미지 필요 => ${주소}
