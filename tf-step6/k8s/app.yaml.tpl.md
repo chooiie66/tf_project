@@ -117,28 +117,28 @@ spec:
           ports:                              # 컨테이너 내부 nginx 구동 => 특정 protocol + 포트 오픈. 
             - name: http                      # 프로토콜
               containerPort: 80               # 포트
-          resources:
-            requests:
-              cpu: 50m
-              memory: 64Mi
-            limits:
-              cpu: 300m
-              memory: 256Mi
+          resources:                          # 컨테이너는 어느 정도 cpu, 메모리를 필요로 하는가 
+            requests:                         # 요구한다. 
+              cpu: 50m                        # CPU 50mg == 0.05 vCPU (t3.micro -> 1vCPU(1000m)의 약 5%), 1000m or 1=> 100% 
+              memory: 64Mi                    # 메모리 64Mi 
+            limits:                           # 최대 상한선 -> 컨테이너가 사용 가능한 최대치 
+              cpu: 300m                       # CPU 최대 300m == 0.3vCPU
+              memory: 256Mi                   # 메모리 최대 256Mi 
           readinessProbe:
-            httpGet:
-              path: /health
+            httpGet:  
+              path: /health                   # 사전에 규정한 URL 
               port: http
-            initialDelaySeconds: 3
-            periodSeconds: 10
-            timeoutSeconds: 3
+            initialDelaySeconds: 3            # 컨테이너 시작 후 첫 검사할 때까지 대기 시간: 3초
+            periodSeconds: 10                 # 검사 간격: 10초 
+            timeoutSeconds: 3                 # 응답 제한 시간 3초
             failureThreshold: 3
-          livenessProbe:
+          livenessProbe:                      # 컨테이너가 정상 동작하는지 검사해 실패시 재시작 처리
             httpGet:
-              path: /health
+              path: /health                   # 사전에 규정한 URL 
               port: http
-            initialDelaySeconds: 10
-            periodSeconds: 20
-            timeoutSeconds: 3
+            initialDelaySeconds: 10           # 컨테이너 시작 후 첫 검사할 때까지 대기 시간 : 10초          
+            periodSeconds: 20                 # 검사 간격: 20초
+            timeoutSeconds: 3                 # 응답 제한 시간 : 3초
             failureThreshold: 3
 ---
 
