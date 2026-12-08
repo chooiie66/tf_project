@@ -1,251 +1,38 @@
-apiVersion: eks.amazonaws.com/v1
-kind: IngressClassParams
-metadata:
-  name: alb
-spec:
-  scheme: internet-facing
----
-apiVersion: networking.k8s.io/v1
-kind: IngressClass
-metadata:
-  name: alb
-  annotations:
-    ingressclass.kubernetes.io/is-default-class: "true"
-spec:
-  controller: eks.amazonaws.com/alb
-  parameters:
-    apiGroup: eks.amazonaws.com
-    kind: IngressClassParams
-    name: alb
----
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: ${APP_NAMESPACE}
----
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: was
-  namespace: ${APP_NAMESPACE}
-spec:
-  replicas: 2
-  selector:
-    matchLabels:
-      app: was
-  template:
-    metadata:
-      labels:
-        app: was
-        tier: backend
-    spec:
-      topologySpreadConstraints:
-        - maxSkew: 1
-          minDomains: 2
-          topologyKey: topology.kubernetes.io/zone
-          whenUnsatisfiable: DoNotSchedule
-          labelSelector:
-            matchLabels:
-              app: was
-      containers:
-        - name: was
-          image: ${WAS_IMAGE}
-          imagePullPolicy: Always
-          ports:
-            - name: http
-              containerPort: 8000
-          envFrom:
-            - secretRef:
-                name: rds-secret
-          resources:
-            requests:
-              cpu: 100m
-              memory: 128Mi
-            limits:
-              cpu: 500m
-              memory: 512Mi
-          readinessProbe:
-            httpGet:
-              path: /health
-              port: http
-            initialDelaySeconds: 5
-            periodSeconds: 10
-            timeoutSeconds: 3
-            failureThreshold: 3
-          livenessProbe:
-            httpGet:
-              path: /health
-              port: http
-            initialDelaySeconds: 15
-            periodSeconds: 20
-            timeoutSeconds: 3
-            failureThreshold: 3
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: was-service
-  namespace: ${APP_NAMESPACE}
-spec:
-  selector:
-    app: was
-  ports:
-    - name: http
-      port: 8000
-      targetPort: http
-  type: ClusterIP
----
-apiVersion: policy/v1
-kind: PodDisruptionBudget
-metadata:
-  name: was-pdb
-  namespace: ${APP_NAMESPACE}
-spec:
-  minAvailable: 1
-  selector:
-    matchLabels:
-      app: was
----
-apiVersion: autoscaling/v2
-kind: HorizontalPodAutoscaler
-metadata:
-  name: was-hpa
-  namespace: ${APP_NAMESPACE}
-spec:
-  scaleTargetRef:
-    apiVersion: apps/v1
-    kind: Deployment
-    name: was
-  minReplicas: 2
-  maxReplicas: 6
-  behavior:
-    scaleDown:
-      stabilizationWindowSeconds: 300
-  metrics:
-    - type: Resource
-      resource:
-        name: cpu
-        target:
-          type: Utilization
-          averageUtilization: 60
----
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: web
-  namespace: ${APP_NAMESPACE}
-spec:
-  replicas: 2
-  selector:
-    matchLabels:
-      app: web
-  template:
-    metadata:
-      labels:
-        app: web
-        tier: frontend
-    spec:
-      topologySpreadConstraints:
-        - maxSkew: 1
-          minDomains: 2
-          topologyKey: topology.kubernetes.io/zone
-          whenUnsatisfiable: DoNotSchedule
-          labelSelector:
-            matchLabels:
-              app: web
-      containers:
-        - name: web
-          image: ${WEB_IMAGE}
-          imagePullPolicy: Always
-          ports:
-            - name: http
-              containerPort: 80
-          resources:
-            requests:
-              cpu: 50m
-              memory: 64Mi
-            limits:
-              cpu: 300m
-              memory: 256Mi
-          readinessProbe:
-            httpGet:
-              path: /health
-              port: http
-            initialDelaySeconds: 3
-            periodSeconds: 10
-            timeoutSeconds: 3
-            failureThreshold: 3
-          livenessProbe:
-            httpGet:
-              path: /health
-              port: http
-            initialDelaySeconds: 10
-            periodSeconds: 20
-            timeoutSeconds: 3
-            failureThreshold: 3
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: web-service
-  namespace: ${APP_NAMESPACE}
-spec:
-  selector:
-    app: web
-  ports:
-    - name: http
-      port: 80
-      targetPort: http
-  type: ClusterIP
----
-apiVersion: policy/v1
-kind: PodDisruptionBudget
-metadata:
-  name: web-pdb
-  namespace: ${APP_NAMESPACE}
-spec:
-  minAvailable: 1
-  selector:
-    matchLabels:
-      app: web
----
-apiVersion: autoscaling/v2
-kind: HorizontalPodAutoscaler
-metadata:
-  name: web-hpa
-  namespace: ${APP_NAMESPACE}
-spec:
-  scaleTargetRef:
-    apiVersion: apps/v1
-    kind: Deployment
-    name: web
-  minReplicas: 2
-  maxReplicas: 6
-  behavior:
-    scaleDown:
-      stabilizationWindowSeconds: 300
-  metrics:
-    - type: Resource
-      resource:
-        name: cpu
-        target:
-          type: Utilization
-          averageUtilization: 60
----
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  name: public-alb
-  namespace: ${APP_NAMESPACE}
-spec:
-  ingressClassName: alb
-  rules:
-    - http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: web-service
-                port:
-                  number: 80
+#-----------------------------------------
+# Namespace : 리소스 분리(클러스터 내부에서 각각 앱별로 분리)
+#--------------------------------------------
+
+#-----------------------------------------
+# IngressClassParams : ALB 상세 옵션
+# EKS ALB의 기본 옵션 설정
+#--------------------------------------------
+
+#-----------------------------------------
+# IngressClass : 컨트롤러 지정
+# Ingress를 AWS ALB와 연결하는 클래스 설정
+#--------------------------------------------
+
+#-----------------------------------------
+# Ingress : 외부 요청 전달 규칙
+# 트래픽 흐름:  인터넷 <-> ALB <-> Ingress <-> Web Service <-> Web Pod(container)'s <-> Was Service <-> Was Pod(container)'s <-> Rds
+# 외부에서 들어온 요청을 public alb를 통해 web service에게 전달.
+#--------------------------------------------
+
+# 아래처럼 선언 -> 상태로 관리 -> 쿠버네티스의 컨트롤 플레인은 이 상태를 유지하려고 함 -> 오케스트레이션이 됨. 
+#-----------------------------------------
+# Web Service : Pod 접근 및 연결
+#--------------------------------------------
+
+#-----------------------------------------
+# Web Deployment : Web Pod 생성/복구/배포
+#--------------------------------------------
+
+#-----------------------------------------
+# Web PodDisruptionBudget : 자발적 중단 시 가용성 보호
+#--------------------------------------------
+
+#-----------------------------------------
+# Web HorizentalPodAutoscaler : 부하에 따른 pod 조절
+#--------------------------------------------
+
+## 이상 Web Service ~ Web Pod
