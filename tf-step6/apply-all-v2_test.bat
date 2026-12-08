@@ -10,11 +10,14 @@ set "ROOT_DIR=%~dp0"
 if "%ROOT_DIR:~-1%"=="\" set "ROOT_DIR=%ROOT_DIR:~0,-1%"
 set "INFRA_DIR=%ROOT_DIR%\infra"
 
-if not defined APP_NAMESPACE set "APP_NAMESPACE=de-ai-25"
+echo %ROOT_DIR%
+echo %INFRA_DIR%
+
+if not defined APP_NAMESPACE set "APP_NAMESPACE=ai-cp2-07"
 if not defined IMAGE_TAG set "IMAGE_TAG=k8s-auto"
 
-set "SECRET_JSON_FILE=%TEMP%\de-ai-25-rds-secret-%RANDOM%.json"
-set "DB_ENV_FILE=%TEMP%\de-ai-25-rds-env-%RANDOM%.txt"
+set "SECRET_JSON_FILE=%TEMP%\ai-cp2-07-rds-secret-%RANDOM%.json"
+set "DB_ENV_FILE=%TEMP%\ai-cp2-07-rds-env-%RANDOM%.txt"
 
 rem ============================================================
 rem [0/7] 필수 프로그램 및 실행 환경 검사
@@ -134,3 +137,83 @@ echo [OK] WAS Dockerfile
 
 echo.
 echo 사전 검사가 완료되었습니다.
+
+
+goto :success
+
+
+
+
+
+rem ============================================================
+rem 필수 Windows 명령 검사
+rem where 명령은 Windows PATH에서 실행 파일을 검색한다.
+rem ============================================================
+:check_command
+where %~1 >nul 2>&1
+if errorlevel 1 (
+    echo [ERROR] 필수 명령을 찾을 수 없습니다: %~1
+    echo         설치 여부와 Windows PATH 설정을 확인하세요.
+    exit /b 1
+)
+
+echo [OK] %~1
+exit /b 0
+
+
+rem ============================================================
+rem Terraform output 값을 Windows 환경변수에 저장
+rem 사용 예: call :terraform_output AWS_REGION aws_region
+rem ============================================================
+:terraform_output
+set "%~1="
+
+pushd "%INFRA_DIR%" >nul
+if errorlevel 1 (
+    echo [ERROR] Terraform 디렉터리로 이동할 수 없습니다:
+    echo         %INFRA_DIR%
+    exit /b 1
+)
+
+for /f "usebackq delims=" %%A in (`terraform output -raw %~2`) do set "%~1=%%A"
+popd >nul
+
+if not defined %~1 (
+    echo [ERROR] Terraform output을 읽지 못했습니다: %~2
+    exit /b 1
+)
+
+exit /b 0
+
+
+:precheck_error
+del /q "%SECRET_JSON_FILE%" >nul 2>&1
+del /q "%DB_ENV_FILE%" >nul 2>&1
+
+echo.
+echo ============================================================
+echo [ERROR] 사전 검사에 실패했습니다.
+echo 위 오류를 해결한 후 apply-all.bat를 다시 실행하세요.
+echo ============================================================
+exit /b 1
+
+
+:error
+set "EXIT_CODE=%ERRORLEVEL%"
+if "%EXIT_CODE%"=="0" set "EXIT_CODE=1"
+
+del /q "%SECRET_JSON_FILE%" >nul 2>&1
+del /q "%DB_ENV_FILE%" >nul 2>&1
+
+echo.
+echo ============================================================
+echo [ERROR] 배포 중 오류가 발생했습니다.
+echo 종료 코드: %EXIT_CODE%
+echo ============================================================
+exit /b %EXIT_CODE%
+
+
+:success
+del /q "%SECRET_JSON_FILE%" >nul 2>&1
+del /q "%DB_ENV_FILE%" >nul 2>&1
+exit /b 0

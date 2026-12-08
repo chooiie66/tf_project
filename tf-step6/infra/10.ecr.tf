@@ -36,13 +36,14 @@ resource "aws_ecr_repository" "was" {
 # ECR 저장에 관련된 생애주기 정책   --> 이미지에 정책 부여
 #------------------------------------
 resource "aws_ecr_lifecycle_policy" "main" {
-  # 2개 저장소  반복
+  # 2개 저장소 반복
   for_each = local.ecr_repositories
-  # 정책에 영향을 받은 저장소 지정
+
+  # 정책에 영향을 받을 저장소 지정
   repository = each.value
-  # 정책 구성 => HCL 구성 => json 변환 처리 
+  # 정책 구성 => HCL 작성 => json 변환 처리
   policy = jsonencode({
-    roles = [
+    rules = [
       {
         # lifecycle 규칙 실행 우선순위
         rulePriority = 1
@@ -57,7 +58,7 @@ resource "aws_ecr_lifecycle_policy" "main" {
           # 저장된 이미지 개수가 기준을 초과하면 오래된 이미지를 제외->최신순
           countType = "imageCountMoreThan"
         }
-        #  액션
+        # 액선
         action = {
           # 오래된 이미지 만료시켜서 삭제
           type = "expire"

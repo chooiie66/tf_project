@@ -2,7 +2,7 @@ FROM nginx:stable-alpine
 
 #설정 파일 카피
 COPY nginx.conf /etc/nginx/nginx.conf
-COPY index.html /user/share/nginx/html/index.html
+COPY index.html /usr/share/nginx/html/index.html
 
 # 포트지정
 expose 80
