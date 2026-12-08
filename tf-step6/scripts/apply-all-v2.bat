@@ -235,7 +235,8 @@ echo ============================================================
 echo [5/7] Kubernetes Manifest를 생성하고 적용합니다.
 echo ============================================================
 
-set "WEB_IMAGE=%WEB_REPO%:%IMAGE_TAG%"
+set "WEB_IMAGE=%WEB_REPO%:%IMAGE
+_TAG%"
 set "WAS_IMAGE=%WAS_REPO%:%IMAGE_TAG%"
 
 %PYTHON_CMD% "%ROOT_DIR%\render_manifest.py" | kubectl apply -f -
