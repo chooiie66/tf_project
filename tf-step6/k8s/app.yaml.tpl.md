@@ -136,6 +136,7 @@ spec:
             periodSeconds: 10                 # 검사 간격: 10초 
             timeoutSeconds: 3                 # 응답 제한 시간 3초
             failureThreshold: 3
+            
           livenessProbe:                      # 컨테이너가 정상 동작하는지 검사해 실패시 재시작 처리
             httpGet:
               path: /health                   # 사전에 규정한 URL 
@@ -149,10 +150,44 @@ spec:
 #-----------------------------------------
 # Web PodDisruptionBudget : 자발적 중단 시 가용성 보호
 #--------------------------------------------
+apiVersion: policy/v1
+kind: PodDisruptionBudget                             # 리소스 종류
+metadata:
+  name: web-pdb                                       # 이름 지정
+  namespace: ${APP_NAMESPACE}                         # 네임스페이스 지정 => 소속
+spec:
+  minAvailable: 1                                     # 문제/이유=>pod 중단시 최소 유지해야하는 개수
+  selector:
+    matchLabels:
+      app: web                                        # 대상 pod의 라벨은 오직 web
+---
 
 #-----------------------------------------
 # Web HorizentalPodAutoscaler : 부하에 따른 pod 조절
 #--------------------------------------------
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: web-hpa
+  namespace: ${APP_NAMESPACE}
+spec:
+  scaleTargetRef:                         # 대상 리소스 지정
+    apiVersion: apps/v1
+    kind: Deployment                      # Deployment 대상
+    name: web                             # 이름 : web
+  minReplicas: 2                          # 최소 유지 pod 개수
+  maxReplicas: 6                          # 최대 유지 pod 개수
+  behavior:                               # 동작 저책
+    scaleDown:                            # 축소(감소)
+      stabilizationWindowSeconds: 300     # 축소 시 복제본의 수를 고려하는 시간(초) 설정
+  metrics:                                # 확대/축소 판단 근거 => 평가
+    - type: Resource
+      resource:
+        name: cpu                         # CPU 대상
+        target:
+          type: Utilization               # 요청 자원량 대비 사용율 기준으로 계산
+          averageUtilization: 60          # CPU 요청 대비 전체 대상 pod의 평균 목표 사용율(%)
+---
 
 ## 이상 Web Service ~ Web Pod
 
