@@ -37,7 +37,7 @@ spec:
 ---
 
 #-----------------------------------------
-# Ingress : 외부 요청 전달 규칙
+# Ingress : 외부 요청 전달 규칙, 외부 요청에 대한 라우팅 처리
 # 트래픽 흐름:  인터넷 <-> ALB <-> Ingress <-> Web Service <-> Web Pod(container)'s <-> Was Service <-> Was Pod(container)'s <-> Rds
 # 외부에서 들어온 요청을 public alb를 통해 web service에게 전달.
 #--------------------------------------------
@@ -64,10 +64,83 @@ spec:
 #-----------------------------------------
 # Web Service : Pod 접근 및 연결
 #--------------------------------------------
+apiVersion: v1
+kind: Service                   # 리소스 종류, pod들의 대변인, 앞단에서 처리
+metadata:
+  name: web-service             # 리소스 명 정의
+  namespace: ${APP_NAMESPACE}   # 소속 네임스페이스(이름공간) 지정
+spec:
+  selector:                     # 라벨 기준으로 다음 대상 리소스 선택 
+    app: web                    # 다음 애플리케이션 식별 라벨 web 지정
+  ports:                        # 서비스 포트, 프로토콜 등 목록 지정
+    - name: http                # 포트의 논리적인 이름 부여
+      port: 80                  # 포트 
+      targetPort: http          # 대상 pod의 컨테이너 처리 프로토콜 포트 -> http
+  type: ClusterIP               # 사전에 정의된 명칭 : cluster 내부 전용 service 유형
+                                # ClusterIP [v]     : 클러스터 내부 전용
+                                # NodePort          : 클러스터 외부 접근 가능
+                                # LoadBalancer      : 로드밸런서 역할, 외부/내부 네트워크 접근 
+                                # ExternalName      : 외부 전용
+---
 
 #-----------------------------------------
 # Web Deployment : Web Pod 생성/복구/배포
 #--------------------------------------------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web               
+  namespace: ${APP_NAMESPACE}
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+        tier: frontend
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          minDomains: 2
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: web
+      containers:
+        - name: web
+          image: ${WEB_IMAGE}
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 80
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 300m
+              memory: 256Mi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+---
 
 #-----------------------------------------
 # Web PodDisruptionBudget : 자발적 중단 시 가용성 보호
